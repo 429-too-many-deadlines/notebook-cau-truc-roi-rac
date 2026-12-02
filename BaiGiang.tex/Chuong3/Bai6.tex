@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx}
+\usepackage[a4paper, top=2cm, bottom=2cm, left=2.2cm, right=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+\pagestyle{plain}
+
+\newcommand{\chiahet}{\mathrel{\raisebox{-0.15ex}{\scalebox{0.85}{$\vdots$}}}}
+
+\begin{document}
+
+Họ và Tên: Phạm Minh Mẫn\\
+MSSV: 26410241
+
+\textbf{Bài 6:} Trên tập số nguyên $\mathbb{Z}$, xét quan hệ $R$ định nghĩa bởi:
+\[
+  aRb \iff 3a + 4b \text{ chia hết cho } 7
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Chứng minh $R$ là một quan hệ tương đương. \textit{Gợi ý: Thử biểu diễn $3a + 4b$ qua hiệu $(a - b)$.}
+  \item Tìm lớp tương đương $[0]_R$.
+  \item Chứng minh rằng quan hệ này thực chất chính là quan hệ đồng dư modulo $7$.
+\end{enumerate}
+
+\textbf{Lời giải:}
+
+\textbf{a) Chứng minh $R$ là một quan hệ tương đương trên $\mathbb{Z}$}
+
+Theo gợi ý, với mọi $a, b \in \mathbb{Z}$, ta biểu diễn $3a + 4b$ qua hiệu $(a - b)$:
+\[
+  3a + 4b = 3a - 3b + 7b = 3(a - b) + 7b.
+\]
+Vì $7b \chiahet 7$ với mọi $b \in \mathbb{Z}$, nên:
+\[
+  aRb \iff (3a + 4b) \chiahet 7 \iff 3(a - b) \chiahet 7.
+\]
+
+Ta kiểm tra $3$ tính chất của quan hệ tương đương trên $\mathbb{Z}$:
+\begin{itemize}
+  \item \textbf{Tính phản xạ:} Với mọi $a \in \mathbb{Z}$, ta có:
+  \[
+    3a + 4a = 7a \chiahet 7 \implies aRa.
+  \]
+  Vậy $R$ có tính phản xạ.
+
+  \item \textbf{Tính đối xứng:} Giả sử $a, b \in \mathbb{Z}$ thỏa mãn $aRb$. Theo nhận xét trên, $3(a - b) \chiahet 7$, tức tồn tại $k \in \mathbb{Z}$ sao cho $3(a - b) = 7k$. Khi đó:
+  \[
+    3(b - a) = -3(a - b) = 7(-k) \chiahet 7.
+  \]
+  Suy ra $3b + 4a = 3(b - a) + 7a \chiahet 7$, tức $bRa$. Vậy $R$ có tính đối xứng.
+
+  \item \textbf{Tính bắc cầu:} Giả sử $a, b, c \in \mathbb{Z}$ thỏa mãn $aRb$ và $bRc$. Khi đó $3(a - b) \chiahet 7$ và $3(b - c) \chiahet 7$, tức tồn tại $k, l \in \mathbb{Z}$ sao cho $3(a - b) = 7k$ và $3(b - c) = 7l$. Ta có:
+  \[
+    3(a - c) = 3(a - b) + 3(b - c) = 7k + 7l = 7(k + l) \chiahet 7.
+  \]
+  Suy ra $3a + 4c = 3(a - c) + 7c \chiahet 7$, tức $aRc$. Vậy $R$ có tính bắc cầu.
+\end{itemize}
+
+\textbf{Kết luận:} Vì $R$ có đủ $3$ tính chất phản xạ, đối xứng và bắc cầu nên $R$ là một quan hệ tương đương trên $\mathbb{Z}$.
+
+\textbf{b) Tìm lớp tương đương $[0]_R$}
+
+Theo định nghĩa lớp tương đương:
+\[
+  [0]_R = \{x \in \mathbb{Z} \mid xR0\}.
+\]
+Với $x \in \mathbb{Z}$, ta có:
+\[
+  xR0 \iff (3x + 4 \cdot 0) \chiahet 7 \iff 3x \chiahet 7.
+\]
+Vì $3$ và $7$ nguyên tố cùng nhau nên:
+\[
+  3x \chiahet 7 \iff x \chiahet 7 \iff \exists k \in \mathbb{Z} : x = 7k.
+\]
+Vậy lớp tương đương của $0$ là tập hợp tất cả các bội nguyên của $7$:
+\[
+  [0]_R = \{x \in \mathbb{Z} \mid x \chiahet 7\} = \{7k \mid k \in \mathbb{Z}\} = \{\dots, -14, -7, 0, 7, 14, \dots\}.
+\]
+
+\textbf{c) Chứng minh $R$ chính là quan hệ đồng dư modulo $7$}
+
+Theo định nghĩa, quan hệ đồng dư modulo $7$ trên $\mathbb{Z}$ là:
+\[
+  a \equiv b \pmod{7} \iff (a - b) \chiahet 7.
+\]
+Ta cần chứng minh rằng với mọi $a, b \in \mathbb{Z}$, $aRb \iff a \equiv b \pmod{7}$:
+\begin{itemize}
+  \item \textbf{Chiều thuận ($\Rightarrow$):} Giả sử $aRb$, tức $(3a + 4b) \chiahet 7$. Từ đẳng thức $3(a - b) = (3a + 4b) - 7b$, vì $(3a + 4b) \chiahet 7$ và $7b \chiahet 7$ nên $3(a - b) \chiahet 7$. Vì $3$ và $7$ nguyên tố cùng nhau nên suy ra $(a - b) \chiahet 7$, tức $a \equiv b \pmod{7}$.
+
+  \item \textbf{Chiều đảo ($\Leftarrow$):} Giả sử $a \equiv b \pmod{7}$, tức $(a - b) \chiahet 7$, hay tồn tại $k \in \mathbb{Z}$ sao cho $a - b = 7k$. Khi đó:
+  \[
+    3a + 4b = 3(a - b) + 7b = 3(7k) + 7b = 7(3k + b) \chiahet 7,
+  \]
+  suy ra $aRb$.
+\end{itemize}
+
+\textbf{Kết luận:} Với mọi $a, b \in \mathbb{Z}$, $aRb \iff a \equiv b \pmod{7}$. Vậy quan hệ $R$ thực chất chính là quan hệ đồng dư modulo $7$ trên $\mathbb{Z}$.
+
+\end{document}

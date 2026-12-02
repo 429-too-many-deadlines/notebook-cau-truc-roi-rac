@@ -1,0 +1,193 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Mã hóa & Tiếng Việt ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- Font Times New Roman ---
+\usepackage{mathptmx}
+
+% --- Bố cục trang A4 ---
+\usepackage[a4paper, top=2cm, bottom=2cm, left=2.2cm, right=2cm]{geometry}
+\pagestyle{plain}
+
+% --- Toán học, bảng biểu, danh sách & đồ họa ---
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\usepackage{parskip}
+
+\setlist[itemize]{leftmargin=1.5em, itemsep=3pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=4pt, topsep=4pt}
+
+% --- Macro toán học & cổng logic TikZ (đen trắng) ---
+\newcommand{\Bbar}[1]{\overline{#1}}
+
+\newcommand{\drawAND}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) -- (0,-0.32) arc (-90:90:0.32) -- (-0.45,0.32) -- cycle;
+    \coordinate (#1-out) at (0.32,0);
+    \coordinate (#1-in1) at (-0.45,0.16);
+    \coordinate (#1-in2) at (-0.45,-0.16);
+    \coordinate (#1-inM) at (-0.45,0);
+  \end{scope}
+}
+
+\newcommand{\drawOR}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) .. controls (-0.25,-0.15) and (-0.25,0.15) .. (-0.45,0.32)
+      -- (-0.1,0.32) .. controls (0.15,0.32) and (0.3,0.15) .. (0.38,0)
+      .. controls (0.3,-0.15) and (0.15,-0.32) .. (-0.1,-0.32) -- cycle;
+    \coordinate (#1-out) at (0.38,0);
+    \coordinate (#1-in1) at (-0.33,0.16);
+    \coordinate (#1-in2) at (-0.33,-0.16);
+    \coordinate (#1-inM) at (-0.30,0);
+  \end{scope}
+}
+
+\newcommand{\drawNOT}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.26,-0.22) -- (-0.26,0.22) -- (0.16,0) -- cycle;
+    \draw[thick, fill=white] (0.22,0) circle (0.06);
+    \coordinate (#1-out) at (0.28,0);
+    \coordinate (#1-in) at (-0.26,0);
+  \end{scope}
+}
+
+% Khung bìa Karnaugh 4 biến chuẩn:
+\newcommand{\karFourFrame}[4]{%
+  \draw[thick] (0,0) grid (4,4);
+  \node[above] at (0.5,4.05) {$#1$};
+  \node[above] at (1.5,4.05) {$#1$};
+  \node[above] at (2.5,4.05) {$\Bbar{#1}$};
+  \node[above] at (3.5,4.05) {$\Bbar{#1}$};
+  \node[below] at (0.5,-0.05) {$\Bbar{#2}$};
+  \node[below] at (1.5,-0.05) {$#2$};
+  \node[below] at (2.5,-0.05) {$#2$};
+  \node[below] at (3.5,-0.05) {$\Bbar{#2}$};
+  \node[left] at (-0.05,3.5) {$#3$};
+  \node[left] at (-0.05,2.5) {$#3$};
+  \node[left] at (-0.05,1.5) {$\Bbar{#3}$};
+  \node[left] at (-0.05,0.5) {$\Bbar{#3}$};
+  \node[right] at (4.05,3.5) {$\Bbar{#4}$};
+  \node[right] at (4.05,2.5) {$#4$};
+  \node[right] at (4.05,1.5) {$#4$};
+  \node[right] at (4.05,0.5) {$\Bbar{#4}$};
+}
+
+\newcommand{\karCell}[3]{%
+  \node[font=\small] at ({#1-0.5},{4.5-#2}) {#3};
+}
+
+\begin{document}
+
+\textbf{Câu 2.} Cho hàm Boole $f$ theo 4 biến $x, y, z, t$, biết
+\[
+  f^{-1}(1) = \{0000, 0010, 1000, 1010, 0101, 0111, 1101, 1111, 1110\}.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Hãy tìm dạng nối rời chính tắc của hàm $f$.
+  \item Hãy tìm (các) công thức đa thức tối tiểu của hàm $f$.
+  \item Hãy vẽ sơ đồ mạch cho một công thức đa thức tối tiểu của hàm $f$ vừa tìm được.
+\end{enumerate}
+
+\vspace{8pt}
+\textbf{Bài làm}
+
+\begin{enumerate}[label=\alph*)]
+  \item \textbf{Tìm dạng nối rời chính tắc của hàm $f$}
+
+  Từ tập $f^{-1}(1)$, ta xác định từng từ tối tiểu bậc 4 tương ứng với mỗi bộ giá trị $(x, y, z, t)$ làm $f = 1$ (giá trị $1$ ứng với biến khẳng định, giá trị $0$ ứng với biến phủ định):
+  \begin{align*}
+    0000 &\mapsto \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t}, &
+    0010 &\mapsto \Bbar{x}\Bbar{y}z\Bbar{t}, &
+    1000 &\mapsto x\Bbar{y}\Bbar{z}\Bbar{t}, \\
+    1010 &\mapsto x\Bbar{y}z\Bbar{t}, &
+    0101 &\mapsto \Bbar{x}y\Bbar{z}t, &
+    0111 &\mapsto \Bbar{x}yzt, \\
+    1101 &\mapsto xy\Bbar{z}t, &
+    1111 &\mapsto xyzt, &
+    1110 &\mapsto xyz\Bbar{t}.
+  \end{align*}
+  Lấy tuyển của tất cả 9 từ tối tiểu trên, ta thu được dạng nối rời chính tắc của $f$:
+  \[
+    f = \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{y}z\Bbar{t} \vee x\Bbar{y}\Bbar{z}\Bbar{t} \vee x\Bbar{y}z\Bbar{t} \vee \Bbar{x}y\Bbar{z}t \vee \Bbar{x}yzt \vee xy\Bbar{z}t \vee xyzt \vee xyz\Bbar{t}.
+  \]
+
+  \item \textbf{Tìm công thức đa thức tối tiểu của hàm $f$}
+
+  \noindent
+  \begin{minipage}[c]{0.55\linewidth}
+    Đánh dấu 9 ô thuộc $f^{-1}(1)$ lên biểu đồ Karnaugh 4 biến như hình bên. Quan sát biểu đồ, ta xác định được các tế bào lớn:
+    \begin{itemize}
+      \item $T_1 = \Bbar{y}\Bbar{t}$ (nhóm 4 ô ở 4 góc).
+      \item $T_2 = yt$ (nhóm 4 ô ở vùng giữa).
+      \item $T_3 = xz\Bbar{t}$ (nhóm 2 ô ở hàng $z\Bbar{t}$, hai cột $x$).
+      \item $T_4 = xyz$ (nhóm 2 ô ở cột $xy$, hai hàng $z$).
+    \end{itemize}
+    \textbf{Lập phủ tối tiểu:}
+    \begin{itemize}
+      \item $T_1$ và $T_2$ là hai tế bào bắt buộc phải chọn (vì các ô $0000, 0010, 1000$ chỉ nằm trong $T_1$; các ô $0101, 0111, 1101$ chỉ nằm trong $T_2$).
+      \item Ô còn lại chưa được phủ là $1110$ ($xyz\Bbar{t}$, ký hiệu $3;4$). Ta có thể phủ ô này bằng $T_3$ hoặc $T_4$ (cả hai đều có 3 biến nên đơn giản như nhau).
+    \end{itemize}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.41\linewidth}
+    \centering
+    \begin{tikzpicture}[scale=0.8]
+      \karFourFrame{x}{y}{z}{t}
+      \karCell{1}{1}{1;3} \karCell{2}{1}{3;4} \karCell{4}{1}{1}
+      \karCell{2}{2}{2;4} \karCell{3}{2}{2}
+      \karCell{2}{3}{2} \karCell{3}{3}{2}
+      \karCell{1}{4}{1} \karCell{4}{4}{1}
+    \end{tikzpicture}
+  \end{minipage}
+
+  \vspace{4pt}
+  Vậy hàm $f$ có hai công thức đa thức tối tiểu là:
+  \[
+    f = \Bbar{y}\Bbar{t} \vee yt \vee xz\Bbar{t} \qquad \text{và} \qquad f = \Bbar{y}\Bbar{t} \vee yt \vee xyz.
+  \]
+
+  \item \textbf{Vẽ sơ đồ mạch logic}
+
+  \noindent
+  \begin{minipage}[c]{0.44\linewidth}
+    Chọn công thức đa thức tối tiểu:
+    \[
+      f = \Bbar{y}\Bbar{t} \vee yt \vee xyz.
+    \]
+    Mạch logic tương ứng sử dụng các cổng cơ bản sau:
+    \begin{itemize}
+      \item 2 cổng NOT để tạo $\Bbar{y}$ và $\Bbar{t}$.
+      \item 3 cổng AND để tạo lần lượt các tích $\Bbar{y}\Bbar{t}$, $yt$ và $xyz$.
+      \item 1 cổng OR 3 ngõ vào để tổng hợp ngõ ra $f$.
+    \end{itemize}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.52\linewidth}
+    \centering
+    \begin{tikzpicture}[scale=0.78]
+      \drawNOT{ny}{(-0.5,1.25)} \drawNOT{nt}{(-0.5,0.85)} \drawAND{a1}{(1.2,1.05)}
+      \drawAND{a2}{(1.2,0)}
+      \drawAND{a3}{(1.2,-1.05)}
+      \drawOR{o1}{(3.0,0)}
+      \draw[thick] (-1.6,1.25) node[left]{$y$} -- (ny-in); \draw[thick] (ny-out) -- (a1-in1);
+      \draw[thick] (-1.6,0.85) node[left]{$t$} -- (nt-in); \draw[thick] (nt-out) -- (a1-in2);
+      \draw[thick] (-1.6,0.16) node[left]{$y$} -- (a2-in1);
+      \draw[thick] (-1.6,-0.16) node[left]{$t$} -- (a2-in2);
+      \draw[thick] (-1.9,-0.75) node[left]{$x$} -- ++(0.3,0) |- (a3-in1);
+      \draw[thick] (-1.9,-1.05) node[left]{$y$} -- (a3-inM);
+      \draw[thick] (-1.9,-1.35) node[left]{$z$} -- ++(0.3,0) |- (a3-in2);
+      \draw[thick] (a1-out) -| ($(o1-in1)+(-0.35,0)$) -- (o1-in1);
+      \draw[thick] (a2-out) -- (o1-inM);
+      \draw[thick] (a3-out) -| ($(o1-in2)+(-0.35,0)$) -- (o1-in2);
+      \draw[thick] (o1-out) -- (3.8,0) node[right]{$f$};
+    \end{tikzpicture}
+  \end{minipage}
+\end{enumerate}
+
+\end{document}

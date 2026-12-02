@@ -1,0 +1,1438 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Mã hóa & Tiếng Việt ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- Font Times New Roman (chuẩn Times cho cả văn bản và công thức toán) ---
+\usepackage{mathptmx}
+
+% --- Bố cục trang A4 sạch sẽ, bỏ qua header/footer ---
+\usepackage[a4paper, top=2cm, bottom=2cm, left=2.2cm, right=2cm]{geometry}
+\pagestyle{plain}
+
+% --- Toán học, bảng biểu, danh sách, màu sắc & đồ họa ---
+\usepackage{amsmath,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{needspace}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+% --- Định nghĩa màu & kiểu trình bày ---
+\definecolor{PrimaryBlue}{RGB}{0, 51, 153}
+\definecolor{SoftBg}{RGB}{246, 248, 252}
+\definecolor{AccentRed}{RGB}{210, 20, 20}
+\definecolor{AccentGreen}{RGB}{0, 128, 0}
+\definecolor{KarYellow}{RGB}{255, 243, 176}
+\definecolor{KarOrange}{RGB}{255, 205, 130}
+\definecolor{KarGray}{RGB}{225, 228, 232}
+\definecolor{KarRedCell}{RGB}{255, 195, 195}
+
+\titleformat{\section}
+  {\Needspace{10\baselineskip}\Large\bfseries\color{PrimaryBlue}}
+  {\thesection.}{0.5em}{}
+  [\vspace{2pt}\titlerule]
+
+\titleformat{\subsection}
+  {\needspace{4\baselineskip}\large\bfseries\color{PrimaryBlue!85!black}}
+  {\thesubsection.}{0.5em}{}
+
+\setlist[itemize]{leftmargin=1.5em, itemsep=3pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=3pt, topsep=4pt}
+
+% --- Hộp bài tập & ví dụ ---
+\newtcolorbox{baitap}[1]{
+  enhanced,
+  colback=SoftBg,
+  colframe=PrimaryBlue!65!black,
+  colbacktitle=PrimaryBlue!10!white,
+  coltitle=PrimaryBlue!90!black,
+  fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  before skip=10pt, after skip=10pt
+}
+
+\newtcolorbox{ghichu}[1]{
+  enhanced,
+  colback=yellow!6!white,
+  colframe=orange!70!black,
+  colbacktitle=orange!15!white,
+  coltitle=orange!60!black,
+  fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt,
+  before skip=8pt, after skip=8pt
+}
+
+% --- Macro toán học & cổng logic TikZ dùng chung ---
+\newcommand{\Bbar}[1]{\overline{#1}}
+
+% Vẽ cổng logic chuẩn ANSI bằng TikZ (tâm tham chiếu tại đầu ra hoặc gốc)
+% #1: tên node, #2: tọa độ (x,y) của tâm thân cổng
+\newcommand{\drawAND}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) -- (0,-0.32) arc (-90:90:0.32) -- (-0.45,0.32) -- cycle;
+    \coordinate (#1-out) at (0.32,0);
+    \coordinate (#1-in1) at (-0.45,0.16);
+    \coordinate (#1-in2) at (-0.45,-0.16);
+    \coordinate (#1-inM) at (-0.45,0);
+  \end{scope}
+}
+
+\newcommand{\drawNAND}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) -- (0,-0.32) arc (-90:90:0.32) -- (-0.45,0.32) -- cycle;
+    \draw[thick, fill=white] (0.38,0) circle (0.06);
+    \coordinate (#1-out) at (0.44,0);
+    \coordinate (#1-in1) at (-0.45,0.16);
+    \coordinate (#1-in2) at (-0.45,-0.16);
+  \end{scope}
+}
+
+\newcommand{\drawOR}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) .. controls (-0.25,-0.15) and (-0.25,0.15) .. (-0.45,0.32)
+      -- (-0.1,0.32) .. controls (0.15,0.32) and (0.3,0.15) .. (0.38,0)
+      .. controls (0.3,-0.15) and (0.15,-0.32) .. (-0.1,-0.32) -- cycle;
+    \coordinate (#1-out) at (0.38,0);
+    \coordinate (#1-in1) at (-0.33,0.16);
+    \coordinate (#1-in2) at (-0.33,-0.16);
+    \coordinate (#1-inM) at (-0.30,0);
+  \end{scope}
+}
+
+\newcommand{\drawNOR}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.45,-0.32) .. controls (-0.25,-0.15) and (-0.25,0.15) .. (-0.45,0.32)
+      -- (-0.1,0.32) .. controls (0.15,0.32) and (0.3,0.15) .. (0.38,0)
+      .. controls (0.3,-0.15) and (0.15,-0.32) .. (-0.1,-0.32) -- cycle;
+    \draw[thick, fill=white] (0.44,0) circle (0.06);
+    \coordinate (#1-out) at (0.50,0);
+    \coordinate (#1-in1) at (-0.33,0.16);
+    \coordinate (#1-in2) at (-0.33,-0.16);
+  \end{scope}
+}
+
+\newcommand{\drawNOT}[2]{%
+  \begin{scope}[shift={#2}]
+    \draw[thick, fill=white] (-0.26,-0.22) -- (-0.26,0.22) -- (0.16,0) -- cycle;
+    \draw[thick, fill=white] (0.22,0) circle (0.06);
+    \coordinate (#1-out) at (0.28,0);
+    \coordinate (#1-in) at (-0.26,0);
+  \end{scope}
+}
+
+% Khung bìa Karnaugh 4 biến chuẩn:
+% Cột: x\bar{y}, xy, \bar{x}y, \bar{x}\bar{y}
+% Hàng: z\bar{t}, zt, \bar{z}t, \bar{z}\bar{t}
+\newcommand{\karFourFrame}[4]{%
+  % #1=cột1..4 nhãn trên (mặc định x, x, \bar{x}, \bar{x})
+  % Vẽ lưới 4x4 với góc dưới trái tại (0,0), rộng 4, cao 4
+  \draw[thick] (0,0) grid (4,4);
+  % Nhãn biến trên
+  \node[above] at (0.5,4.05) {$#1$};
+  \node[above] at (1.5,4.05) {$#1$};
+  \node[above] at (2.5,4.05) {$\Bbar{#1}$};
+  \node[above] at (3.5,4.05) {$\Bbar{#1}$};
+  % Nhãn biến dưới
+  \node[below] at (0.5,-0.05) {$\Bbar{#2}$};
+  \node[below] at (1.5,-0.05) {$#2$};
+  \node[below] at (2.5,-0.05) {$#2$};
+  \node[below] at (3.5,-0.05) {$\Bbar{#2}$};
+  % Nhãn biến trái
+  \node[left] at (-0.05,3.5) {$#3$};
+  \node[left] at (-0.05,2.5) {$#3$};
+  \node[left] at (-0.05,1.5) {$\Bbar{#3}$};
+  \node[left] at (-0.05,0.5) {$\Bbar{#3}$};
+  % Nhãn biến phải
+  \node[right] at (4.05,3.5) {$\Bbar{#4}$};
+  \node[right] at (4.05,2.5) {$#4$};
+  \node[right] at (4.05,1.5) {$#4$};
+  \node[right] at (4.05,0.5) {$\Bbar{#4}$};
+}
+
+% Tô một ô (col 1..4 từ trái sang phải, row 1..4 từ trên xuống dưới)
+\newcommand{\karCell}[4]{%
+  % #1=col (1..4), #2=row (1..4 từ trên xuống), #3=màu nền, #4=nội dung
+  \fill[#3] ({#1-1},{4-#2}) rectangle ({#1},{5-#2});
+  \node[font=\small] at ({#1-0.5},{4.5-#2}) {#4};
+}
+
+\begin{document}
+
+% --- Tiêu đề chương ---
+\begin{center}
+  {\LARGE\bfseries\color{PrimaryBlue} CHƯƠNG 4}\\[4pt]
+  {\large\bfseries ĐẠI SỐ BOOL}
+\end{center}
+\vspace{4pt}
+
+% ==============================================================================
+\section*{Mở đầu: Bài toán mạch điện}
+\addcontentsline{toc}{section}{Mở đầu: Bài toán mạch điện}
+% ==============================================================================
+
+Xét mạch điện như hình vẽ dưới đây: cầu dao $A$ mắc song song với cụm hai cầu dao $B, C$ mắc nối tiếp.
+
+\begin{center}
+\begin{minipage}{0.52\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.0, >=Stealth]
+  \draw[thick] (0,0) node[left]{$M$} -- (0.8,0);
+  \draw[thick] (0.8,0.8) -- (0.8,-0.8);
+  % Nhánh trên: cầu dao A
+  \draw[thick] (0.8,0.8) -- (1.6,0.8);
+  \fill (1.6,0.8) circle (1.8pt);
+  \draw[thick] (1.6,0.8) -- (2.25,1.15) node[midway, above]{$A$};
+  \fill (2.4,0.8) circle (1.8pt);
+  \draw[thick] (2.4,0.8) -- (4.0,0.8);
+  % Nhánh dưới: B nối tiếp C
+  \draw[thick] (0.8,-0.8) -- (1.4,-0.8);
+  \fill (1.4,-0.8) circle (1.8pt);
+  \draw[thick] (1.4,-0.8) -- (2.05,-0.45) node[midway, above, yshift=1pt]{$B$};
+  \fill (2.2,-0.8) circle (1.8pt);
+  \draw[thick] (2.2,-0.8) -- (2.6,-0.8);
+  \fill (2.6,-0.8) circle (1.8pt);
+  \draw[thick] (2.6,-0.8) -- (3.25,-0.45) node[midway, above, yshift=1pt]{$C$};
+  \fill (3.4,-0.8) circle (1.8pt);
+  \draw[thick] (3.4,-0.8) -- (4.0,-0.8);
+  % Nối ra N
+  \draw[thick] (4.0,0.8) -- (4.0,-0.8);
+  \draw[thick] (4.0,0) -- (4.8,0) node[right]{$N$};
+\end{tikzpicture}
+
+\vspace{4pt}
+{\small
+Cầu dao \textbf{đóng} $= 1$, \textbf{mở} $= 0$.\\
+Có dòng điện qua $MN = 1$, không có $= 0$.
+}
+\end{minipage}
+\hfill
+\begin{minipage}{0.42\textwidth}
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{A} & \textbf{B} & \textbf{C} & \textbf{MN} \\
+\hline
+0 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 1 & 1 & \textcolor{AccentRed}{1} \\
+1 & 0 & 0 & \textcolor{AccentRed}{1} \\
+1 & 0 & 1 & \textcolor{AccentRed}{1} \\
+1 & 1 & 0 & \textcolor{AccentRed}{1} \\
+1 & 1 & 1 & \textcolor{AccentRed}{1} \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\textbf{Câu hỏi:} Làm sao ta có thể kiểm soát được mạch nhiều cầu dao?
+
+\textbf{Giải pháp:} Đưa ra công thức, mỗi biến xem như là một cầu dao:
+\[
+  MN = A \vee (B \wedge C).
+\]
+
+% ==============================================================================
+\section{Đại số Bool}
+% ==============================================================================
+
+\subsection{Định nghĩa}
+
+Một \textcolor{AccentRed}{đại số Bool} $(A, \wedge, \vee, \Bbar{\phantom{x}}, 0, 1)$ là một tập hợp $A \neq \emptyset$ với:
+\begin{itemize}
+  \item Hai phép toán hai ngôi: $\wedge, \vee$
+  \item Một phép toán một ngôi: $\Bbar{\phantom{x}}$ và hai phần tử đặc biệt $0, 1 \in A$
+\end{itemize}
+thỏa mãn 5 tính chất sau với mọi $x, y, z \in A$:
+\begin{enumerate}
+  \item \textbf{Giao hoán:} $x \wedge y = y \wedge x$; \quad $x \vee y = y \vee x$.
+  \item \textbf{Kết hợp:} $(x \wedge y) \wedge z = x \wedge (y \wedge z)$; \quad $(x \vee y) \vee z = x \vee (y \vee z)$.
+  \item \textbf{Phân phối:} $x \wedge (y \vee z) = (x \wedge y) \vee (x \wedge z)$; \quad $x \vee (y \wedge z) = (x \vee y) \wedge (x \vee z)$.
+  \item \textbf{Trung hòa:} $x \wedge 1 = x$; \quad $x \vee 0 = x$.
+  \item \textbf{Phần tử bù:} $x \wedge \Bbar{x} = 0$; \quad $x \vee \Bbar{x} = 1$.
+\end{enumerate}
+
+\textbf{\textcolor{PrimaryBlue}{Nhận xét:}} Các tính chất này giống hệt các luật logic ở Chương 1 và các luật tập hợp ở Chương 2.
+
+\subsection{Các ví dụ về đại số Bool}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Thành phần} & \textbf{Ví dụ 1} & \textbf{Ví dụ 2} & \textbf{Ví dụ 3} \\
+\hline
+Tập $A$ & $\{0, 1\}$ & $\mathcal{P}(S)$ (các tập con của $S$) & Các mệnh đề \\
+Phép $\wedge$ & $x \wedge y = \min\{x, y\}$ & $X \cap Y$ & Phép hội (và) \\
+Phép $\vee$ & $x \vee y = \max\{x, y\}$ & $X \cup Y$ & Phép tuyển (hoặc) \\
+Phép bù & $\Bbar{x} = 1 - x$ & $\Bbar{X} = S \setminus X$ & Phép phủ định \\
+Phần tử $0$ & $0$ & $\emptyset$ & Mệnh đề luôn sai \\
+Phần tử $1$ & $1$ & $S$ & Mệnh đề luôn đúng \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Kiểm tra Ví dụ 1:} $1 \wedge \Bbar{1} = \min\{1, 0\} = 0$, \quad $0 \vee \Bbar{0} = \max\{0, 1\} = 1$.
+  \item \textbf{Kiểm tra Ví dụ 2:} $X \cap \Bbar{X} = \emptyset$ (phần tử $0$), \quad $X \cup \Bbar{X} = S$ (phần tử $1$).
+  \item Ví dụ 1 là đại số Bool quan trọng nhất: nó mô tả bit, cầu dao, mạch điện.
+\end{itemize}
+
+\subsection{Một số tính chất suy ra từ định nghĩa}
+
+Từ 5 tính chất trong định nghĩa, ta chứng minh được với mọi $x, y \in A$:
+\begin{itemize}
+  \item \textbf{Lũy đẳng:} $x \vee x = x$; \quad $x \wedge x = x$.
+  \item \textbf{Thống trị:} $x \vee 1 = 1$; \quad $x \wedge 0 = 0$.
+  \item \textbf{Hấp thụ:} $x \vee (x \wedge y) = x$; \quad $x \wedge (x \vee y) = x$.
+  \item \textbf{Luật De Morgan:} $\Bbar{x \vee y} = \Bbar{x} \wedge \Bbar{y}$; \quad $\Bbar{x \wedge y} = \Bbar{x} \vee \Bbar{y}$.
+\end{itemize}
+
+\begin{baitap}{Ví dụ áp dụng các tính chất}
+\textbf{Ví dụ 1:} Chứng minh $x \vee (x \wedge y) = x$.
+\begin{align*}
+  x \vee (x \wedge y) &= (x \wedge 1) \vee (x \wedge y) && \text{(trung hòa)} \\
+                      &= x \wedge (1 \vee y) && \text{(phân phối)} \\
+                      &= x \wedge 1 = x && \text{(thống trị, trung hòa)}
+\end{align*}
+
+\textbf{Ví dụ 2:} Rút gọn $x \vee (\Bbar{x} \wedge y)$.
+\begin{align*}
+  x \vee (\Bbar{x} \wedge y) &= (x \vee \Bbar{x}) \wedge (x \vee y) && \text{(phân phối)} \\
+                             &= 1 \wedge (x \vee y) = x \vee y && \text{(phần tử bù, trung hòa)}
+\end{align*}
+\end{baitap}
+
+% ==============================================================================
+\section{Hàm Bool}
+% ==============================================================================
+
+\subsection{Định nghĩa và phép toán}
+
+\textbf{\textcolor{AccentRed}{Định nghĩa:}} \textcolor{AccentRed}{Hàm Bool $n$ biến} là ánh xạ $f : B^n \to B$ với $B = \{0, 1\}$.
+\begin{itemize}
+  \item Mỗi biến $x_i$ chỉ nhận giá trị $0$ hoặc $1$.
+  \item Có $2^n$ trường hợp của bộ biến $\Rightarrow$ bảng chân trị có $2^n$ dòng.
+  \item Ký hiệu $\mathcal{F}_n$ là tập các hàm Bool $n$ biến. Ta có $|\mathcal{F}_n| = 2^{2^n}$ (mỗi dòng nhận $0$ hoặc $1$).
+\end{itemize}
+
+\begin{baitap}{Ví dụ về hàm Bool}
+\textbf{Ví dụ 1:} Quyết định dựa vào 3 phiếu bầu $x, y, z$: $f = 1$ nếu đa số tán thành ($1$), $f = 0$ nếu đa số bác bỏ.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+$x$ & $y$ & $z$ & $f$ \\
+\hline
+0 & 0 & 0 & 0 \\
+0 & 0 & 1 & 0 \\
+0 & 1 & 0 & 0 \\
+0 & 1 & 1 & \textcolor{AccentRed}{1} \\
+1 & 0 & 0 & 0 \\
+1 & 0 & 1 & \textcolor{AccentRed}{1} \\
+1 & 1 & 0 & \textcolor{AccentRed}{1} \\
+1 & 1 & 1 & \textcolor{AccentRed}{1} \\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Ví dụ 2:} $f(x, y) = \Bbar{x} \vee y$ là hàm Bool 2 biến, bảng chân trị có $2^2 = 4$ dòng: $f(1, 0) = 0$, các dòng còn lại bằng $1$.
+\end{baitap}
+
+\textbf{Các phép toán trên hàm Bool:} Với $f, g \in \mathcal{F}_n$, ta định nghĩa:
+\begin{itemize}
+  \item \textbf{Phép cộng Bool ($\vee$):} $f \vee g = f + g - fg = \max\{f, g\}$.
+  \item \textbf{Phép nhân Bool ($\wedge$):} $f \wedge g = fg = \min\{f, g\}$.
+  \item \textbf{Phép lấy hàm bù:} $\Bbar{f} = 1 - f$.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$f$ & $g$ & $f \vee g$ & $f \wedge g$ & $\Bbar{f}$ \\
+\hline
+0 & 0 & 0 & 0 & 1 \\
+0 & 1 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0 & 0 \\
+1 & 1 & 1 & 1 & 0 \\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Ví dụ 1:} $f(x, y) = x$, $g(x, y) = y$. Kiểm tra dòng cuối: $f \vee g = 1 + 1 - 1 \cdot 1 = 1$.
+  \item \textbf{Ví dụ 2:} Với $f = \Bbar{x} \vee y$: $\Bbar{f} = \Bbar{\Bbar{x} \vee y} = x \wedge \Bbar{y}$ (De Morgan), chỉ bằng $1$ khi $x = 1, y = 0$.
+\end{itemize}
+
+\subsection{Dạng nối rời chính tắc (CDNF)}
+
+Xét hàm Bool theo $n$ biến $x_1, \dots, x_n$:
+\begin{itemize}
+  \item \textbf{Từ đơn:} $x_i$ hoặc $\Bbar{x}_i$.
+  \item \textbf{Đơn thức:} Tích các từ đơn.
+  \item \textbf{Từ tối tiểu:} Đơn thức chứa đúng $n$ từ đơn (mỗi biến xuất hiện đúng một lần).
+  \item \textbf{Công thức đa thức:} Tổng (phép $\vee$) của các đơn thức.
+  \item \textbf{Dạng nối rời chính tắc:} Tổng của các từ tối tiểu.
+\end{itemize}
+
+\textbf{\textcolor{PrimaryBlue}{Nhận xét:}} Mỗi từ tối tiểu chỉ bằng $1$ tại đúng một dòng của bảng chân trị. Ví dụ: $x\Bbar{y}z = 1 \iff x = 1, y = 0, z = 1$ (dòng $101$).
+
+\begin{baitap}{Ví dụ minh họa với 3 biến $x, y, z$}
+\begin{itemize}
+  \item \textbf{Từ đơn:} $x, y, z, \Bbar{x}, \Bbar{y}, \Bbar{z}$.
+  \item \textbf{Đơn thức:} $xy, yz, x\Bbar{z}, xyz, \Bbar{x}\Bbar{y}\Bbar{z}$.
+  \item \textbf{Từ tối tiểu:} $xy\Bbar{z}, \Bbar{x}yz, \Bbar{x}\Bbar{y}\Bbar{z}$ (phải có đủ 3 biến).
+\end{itemize}
+So sánh các công thức:
+\begin{itemize}
+  \item $E = xy \vee yz \Rightarrow$ Đây là một \textbf{công thức đa thức} (vì $xy$ và $yz$ chưa phải từ tối tiểu).
+  \item $F = xyz \vee \Bbar{x}\Bbar{y}\Bbar{z} \Rightarrow$ Đây là \textbf{dạng nối rời chính tắc} (vì $xyz$ và $\Bbar{x}\Bbar{y}\Bbar{z}$ đều là các từ tối tiểu bậc 3).
+\end{itemize}
+\end{baitap}
+
+\textbf{Tìm dạng nối rời chính tắc từ bảng chân trị:}
+\begin{quote}
+\textbf{Quy tắc:} Mỗi dòng có $f = 1$ cho một từ tối tiểu: biến bằng $1$ viết $x_i$, biến bằng $0$ viết $\Bbar{x}_i$.
+\end{quote}
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Ví dụ 1:} Hàm bầu cử 3 phiếu (liệt kê các dòng $f = 1$).\\[4pt]
+\begin{tabular}{|c|c|c|c|l|}
+\hline
+$x$ & $y$ & $z$ & $f$ & Từ tối tiểu \\
+\hline
+0 & 1 & 1 & 1 & $\Bbar{x}yz$ \\
+1 & 0 & 1 & 1 & $x\Bbar{y}z$ \\
+1 & 1 & 0 & 1 & $xy\Bbar{z}$ \\
+1 & 1 & 1 & 1 & $xyz$ \\
+\hline
+\end{tabular}\\[6pt]
+$f = \Bbar{x}yz \vee x\Bbar{y}z \vee xy\Bbar{z} \vee xyz$
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\textbf{Ví dụ 2:} $f(x, y) = \Bbar{x} \vee y$.\\[4pt]
+\begin{tabular}{|c|c|c|l|}
+\hline
+$x$ & $y$ & $f$ & Từ tối tiểu \\
+\hline
+0 & 0 & 1 & $\Bbar{x}\Bbar{y}$ \\
+0 & 1 & 1 & $\Bbar{x}y$ \\
+1 & 0 & 0 & --- \\
+1 & 1 & 1 & $xy$ \\
+\hline
+\end{tabular}\\[6pt]
+$f = \Bbar{x}\Bbar{y} \vee \Bbar{x}y \vee xy$
+\end{minipage}
+\end{center}
+
+Dạng nối rời chính tắc thường dài. Mục tiêu tiếp theo là tìm công thức ngắn nhất.
+
+\subsection{Công thức đa thức tối tiểu}
+
+Cho hai công thức đa thức của một hàm Bool:
+\[
+  f = m_1 \vee m_2 \vee \dots \vee m_k \quad (F), \qquad f = M_1 \vee M_2 \vee \dots \vee M_l \quad (G).
+\]
+Ta nói công thức $F$ \textbf{đơn giản hơn} công thức $G$ nếu tồn tại đơn ánh $h : \{1, 2, \dots, k\} \to \{1, 2, \dots, l\}$ sao cho với mọi $i \in \{1, 2, \dots, k\}$ thì số từ đơn của $m_i$ không nhiều hơn số từ đơn của $M_{h(i)}$.
+
+\textit{Hiểu đơn giản:} $F$ có ít đơn thức hơn (hoặc bằng), và mỗi đơn thức của $F$ không dài hơn đơn thức tương ứng của $G$.
+
+\textbf{\textcolor{AccentRed}{Công thức đa thức tối tiểu:}} Là công thức không có công thức nào đơn giản hơn nó. Nếu $F$ đơn giản hơn $G$ và $G$ đơn giản hơn $F$ thì ta nói $F$ và $G$ \textbf{đơn giản như nhau}.
+
+\begin{baitap}{Ví dụ so sánh độ đơn giản}
+\textbf{Ví dụ 1:} Cho $f \in \mathcal{F}_4$ có 3 dạng đa thức:
+\begin{enumerate}
+  \item $f = x\Bbar{y}\Bbar{t} \vee \Bbar{x}yz \vee x\Bbar{z}\Bbar{t} \vee xyz$ \quad (1)
+  \item $f = x\Bbar{y}\Bbar{t} \vee \Bbar{x}yz \vee xy\Bbar{z} \vee yzt$ \quad (2)
+  \item $f = x\Bbar{y}\Bbar{t} \vee \Bbar{x}yzt \vee \Bbar{x}yz\Bbar{t} \vee xy\Bbar{z} \vee yzt$ \quad (3)
+\end{enumerate}
+Gọi $p, q$ là số đơn thức; $\deg(u_j), \deg(v_j)$ là số từ đơn của đơn thức thứ $j$:
+\begin{itemize}
+  \item (1) và (2) đơn giản như nhau vì $p = q = 4$ và $\deg(u_j) = \deg(v_j) = 3$ với $1 \le j \le 4$.
+  \item (2) đơn giản hơn (3) (hay (3) phức tạp hơn (2)) vì $p = 4 < q = 5$ và $\deg(u_j) \le \deg(v_j)$ với $1 \le j \le 4$.
+\end{itemize}
+
+\textbf{Ví dụ 2:} Cho $g \in \mathcal{F}_4$ có 2 dạng đa thức:
+\begin{enumerate}
+  \item $g = x\Bbar{y}z \vee z\Bbar{t} \vee \Bbar{x}yz \vee \Bbar{x}y\Bbar{z}t$ \quad (1) \quad bậc: $3, 2, 3, 4$
+  \item $g = z\Bbar{t} \vee x\Bbar{y}zt \vee \Bbar{x}yzt \vee \Bbar{x}y\Bbar{z}t$ \quad (2) \quad bậc: $2, 4, 4, 4$
+\end{enumerate}
+Ta thấy $p = q = 4$, nhưng $d(u_1) > d(v_1)$ và $d(u_2) < d(v_2)$ nên so sánh theo thứ tự đầu chưa kết luận được. Cần hoán vị các đơn thức của (2):
+\[
+  (2) \iff \Bbar{x}y\Bbar{z}t \vee z\Bbar{t} \vee \Bbar{x}yzt \vee x\Bbar{y}zt \quad (2') \quad \text{bậc: } 4, 2, 4, 4.
+\]
+Khi đó $p = q' = 4$ và $\deg(u_j) \le \deg(w_j)$ với $1 \le j \le 4$ nên (1) đơn giản hơn $(2')$.
+\end{baitap}
+
+% ==============================================================================
+\section{Biểu đồ Karnaugh}
+% ==============================================================================
+
+\subsection{Biểu đồ Karnaugh cho 3 biến ($n = 3$)}
+
+Đây là phương pháp xác định công thức đa thức tối tiểu bằng hình ảnh. Trường hợp $n = 3$ có 8 ô, mỗi ô ứng với một bộ giá trị $xyz$.
+
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[thick] (0,0) grid (4,2);
+  \node[above] at (0.5,2.05) {$x$};
+  \node[above] at (1.5,2.05) {$x$};
+  \node[above] at (2.5,2.05) {$\Bbar{x}$};
+  \node[above] at (3.5,2.05) {$\Bbar{x}$};
+  \node[below] at (0.5,-0.05) {$\Bbar{y}$};
+  \node[below] at (1.5,-0.05) {$y$};
+  \node[below] at (2.5,-0.05) {$y$};
+  \node[below] at (3.5,-0.05) {$\Bbar{y}$};
+  \node[left] at (-0.05,1.5) {$z$};
+  \node[left] at (-0.05,0.5) {$\Bbar{z}$};
+  \node at (0.5,1.5) {101}; \node at (1.5,1.5) {111}; \node at (2.5,1.5) {011}; \node at (3.5,1.5) {001};
+  \node at (0.5,0.5) {100}; \node at (1.5,0.5) {110}; \node at (2.5,0.5) {010}; \node at (3.5,0.5) {000};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\textbf{Quy tắc kề nhau:} Hai ô kề nhau nếu chúng chỉ lệch nhau một biến duy nhất.
+\begin{itemize}
+  \item Ví dụ: $101$ và $111$ kề nhau (chỉ khác $y$).
+  \item Bao gồm cả ô đầu và ô cuối của cùng một hàng/cột: $101$ và $001$ kề nhau (chỉ khác $x$).
+  \item Thứ tự cột: $x\Bbar{y} \to xy \to \Bbar{x}y \to \Bbar{x}\Bbar{y} \to x\Bbar{y}$.
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\begin{baitap}{Ví dụ: Vẽ biểu đồ Karnaugh của $f(x, y, z) = xy \vee \Bbar{x}\Bbar{y}z$}
+\begin{center}
+\begin{minipage}{0.52\textwidth}
+\begin{itemize}
+  \item $xy$: các ô có $x = 1, y = 1 \to$ cột thứ 2 (2 ô).
+  \item $\Bbar{x}\Bbar{y}z$: ô $x = 0, y = 0, z = 1 \to$ 1 ô.
+\end{itemize}
+\textbf{Nhận xét:} Đơn thức có 3 biến chiếm 1 ô; đơn thức có 2 biến chiếm 2 ô kề nhau. Đơn thức càng ngắn thì chiếm càng nhiều ô.
+\end{minipage}
+\hfill
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \fill[KarYellow] (1,0) rectangle (2,2);
+  \fill[KarYellow] (3,1) rectangle (4,2);
+  \draw[thick] (0,0) grid (4,2);
+  \node[above] at (0.5,2.05) {$x$};
+  \node[above] at (1.5,2.05) {$x$};
+  \node[above] at (2.5,2.05) {$\Bbar{x}$};
+  \node[above] at (3.5,2.05) {$\Bbar{x}$};
+  \node[below] at (0.5,-0.05) {$\Bbar{y}$};
+  \node[below] at (1.5,-0.05) {$y$};
+  \node[below] at (2.5,-0.05) {$y$};
+  \node[below] at (3.5,-0.05) {$\Bbar{y}$};
+  \node[left] at (-0.05,1.5) {$z$};
+  \node[left] at (-0.05,0.5) {$\Bbar{z}$};
+  \node at (1.5,1.5) {1}; \node at (1.5,0.5) {1}; \node at (3.5,1.5) {1};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+\end{baitap}
+
+\subsection{Biểu đồ Karnaugh cho 4 biến ($n = 4$)}
+
+Xét hàm Bool theo 4 biến $x, y, z, t$. Bảng chân trị gồm 16 hàng tương ứng với hình chữ nhật 16 ô được đánh dấu như sau:
+
+\begin{center}
+\begin{minipage}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \karFourFrame{x}{y}{z}{t}
+  \node at (0.5,3.5) {1010}; \node at (1.5,3.5) {1110}; \node at (2.5,3.5) {0110}; \node at (3.5,3.5) {0010};
+  \node at (0.5,2.5) {1011}; \node at (1.5,2.5) {1111}; \node at (2.5,2.5) {0111}; \node at (3.5,2.5) {0011};
+  \node at (0.5,1.5) {1001}; \node at (1.5,1.5) {1101}; \node at (2.5,1.5) {0101}; \node at (3.5,1.5) {0001};
+  \node at (0.5,0.5) {1000}; \node at (1.5,0.5) {1100}; \node at (2.5,0.5) {0100}; \node at (3.5,0.5) {0000};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+  \karCell{1}{1}{KarRedCell}{1010}
+  \karCell{2}{1}{KarYellow}{1110}
+  \karCell{1}{2}{KarYellow}{1011}
+  \karCell{4}{1}{KarOrange}{0010}
+  \karCell{1}{4}{KarOrange}{1000}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+Minh họa bên phải cho thấy các ô kề với ô $1010$: \textbf{vàng} là kề trực tiếp ($1110, 1011$); \textbf{cam} là kề ``vòng quanh'' (cột đầu -- cột cuối: $0010$; hàng đầu -- hàng cuối: $1000$). Mỗi ô có đúng 4 ô kề (bằng số biến). Có thể hình dung bìa được ``cuộn tròn'' thành hình xuyến.
+
+\textbf{Biểu đồ Karnaugh của một đơn thức:} $\mathrm{Kar}(f)$ là tập các ô mà $f$ nhận giá trị $1$. $\mathrm{Kar}$ của một đơn thức luôn là một hình chữ nhật:
+
+\begin{center}
+\begin{minipage}{0.32\textwidth}
+\centering
+\textbf{Ví dụ 1:} $x$ (8 ô)\\[4pt]
+\begin{tikzpicture}[scale=0.65]
+  \fill[KarYellow] (0,0) rectangle (2,4);
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}\\[2pt]
+{\small 1 từ đơn $\to$ 8 ô}
+\end{minipage}
+\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\textbf{Ví dụ 2:} $yz$ (4 ô)\\[4pt]
+\begin{tikzpicture}[scale=0.65]
+  \fill[KarYellow] (1,2) rectangle (3,4);
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}\\[2pt]
+{\small 2 từ đơn $\to$ 4 ô}
+\end{minipage}
+\hfill
+\begin{minipage}{0.32\textwidth}
+\centering
+\textbf{Ví dụ 3:} $\Bbar{x}yzt$ (1 ô)\\[4pt]
+\begin{tikzpicture}[scale=0.65]
+  \fill[KarYellow] (2,2) rectangle (3,3);
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}\\[2pt]
+{\small 4 từ đơn $\to$ 1 ô}
+\end{minipage}
+\end{center}
+
+\textbf{Quy luật:} Đơn thức có $k$ từ đơn chiếm $2^{4-k}$ ô. Gom $2^m$ ô loại được $m$ biến.
+
+\subsection{Tế bào lớn (Prime Implicant) và thuật toán tìm đa thức tối tiểu}
+
+\textbf{Tế bào} là hình chữ nhật (theo nghĩa rộng) gồm $2^{n-k}$ ô ($0 \le k \le n$). Nếu $T$ là một tế bào thì $T$ là biểu đồ Karnaugh của một đơn thức duy nhất $m$.
+
+Cho hàm Bool $f$. Ta nói $T$ là một \textcolor{AccentRed}{tế bào lớn} của $\mathrm{Kar}(f)$ nếu:
+\begin{enumerate}[label=\alph*)]
+  \item $T$ là một tế bào và $T \subseteq \mathrm{Kar}(f)$.
+  \item Không tồn tại tế bào $T'$ nào thỏa $T' \neq T$ và $T \subseteq T' \subseteq \mathrm{Kar}(f)$.
+\end{enumerate}
+\textit{Hiểu đơn giản:} Tế bào lớn là vòng gom không thể mở rộng thêm được nữa.
+
+\textbf{Quy tắc gom nhóm:}
+\begin{itemize}
+  \item Vòng gom phải là hình chữ nhật chứa $2^m$ ô kề nhau ($1, 2, 4, 8$ ô).
+  \item Số ô trong vòng phải là lớn nhất có thể.
+  \item Gom cả những ô đã gom vào trong các vòng khác để tạo ra tế bào lớn hơn.
+  \item Khi gom $2^m$ ô sẽ loại được $m$ biến (biến bị loại là biến có giá trị thay đổi khi đi qua các ô trong vòng gom).
+\end{itemize}
+
+\begin{baitap}{Ví dụ về các tế bào lớn}
+\begin{center}
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \karCell{1}{1}{KarYellow}{1} \karCell{2}{1}{KarYellow}{1} \karCell{4}{1}{KarYellow}{1}
+  \karCell{1}{2}{KarYellow}{1} \karCell{2}{2}{KarYellow}{1} \karCell{4}{2}{KarYellow}{1}
+  \karCell{2}{3}{KarYellow}{1} \karCell{3}{3}{KarYellow}{1}
+  \karCell{1}{4}{KarYellow}{1} \karCell{2}{4}{KarYellow}{1} \karCell{4}{4}{KarYellow}{1}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.52\textwidth}
+$\mathrm{Kar}(f)$ có 6 tế bào lớn như sau:
+\begin{enumerate}
+  \item $xz$ (4 ô ở góc trên trái)
+  \item $\Bbar{y}z$ (cột đầu và cột cuối, 2 hàng $z$)
+  \item $x\Bbar{t}$ (hàng đầu và hàng cuối, 2 cột $x$)
+  \item $xy$ (cả cột $xy$)
+  \item $\Bbar{y}\Bbar{t}$ (4 góc)
+  \item $y\Bbar{z}t$ (2 ô ở hàng $\Bbar{z}t$)
+\end{enumerate}
+\textbf{Chú ý:} 4 góc của bìa kề nhau từng đôi một nên gom được thành một tế bào.
+\end{minipage}
+\end{center}
+\end{baitap}
+
+\textbf{\textcolor{PrimaryBlue}{Thuật toán tìm đa thức tối tiểu:}}
+\begin{itemize}
+  \item \textbf{Bước 1:} Vẽ biểu đồ Karnaugh của $f$.
+  \item \textbf{Bước 2:} Xác định tất cả các tế bào lớn của $\mathrm{Kar}(f)$.
+  \item \textbf{Bước 3:} Xác định các tế bào lớn nhất thiết phải chọn (tế bào lớn chứa một ô mà không tế bào lớn nào khác chứa).
+  \item \textbf{Bước 4:} Xác định các phủ tối tiểu gồm các tế bào lớn (thêm ít tế bào lớn nhất để phủ hết các ô còn lại).
+  \item \textbf{Bước 5:} Viết công thức đa thức tối tiểu tương ứng.
+\end{itemize}
+
+\begin{ghichu}{Mẹo thực hành}
+Ghi số thứ tự các tế bào lớn vào từng ô. Ô nào chỉ có một số thì tế bào đó nhất thiết phải chọn.
+\end{ghichu}
+
+\begin{baitap}{Ví dụ 1: Tìm các công thức đa thức tối tiểu của hàm $f$}
+Cho $f(x, y, z, t) = xyzt \vee x\Bbar{y} \vee x\Bbar{z} \vee yz \vee xy\Bbar{z} \vee xy\Bbar{t}$.
+
+\textbf{Bước 1: Vẽ $\mathrm{Kar}(f)$} --- Lần lượt tô các ô của từng đơn thức ($x\Bbar{y}$: cả cột thứ nhất; $yz$: 2 cột giữa, 2 hàng $z$; $xy\Bbar{z}, xy\Bbar{t}$: các ô đã được tô rồi). $\mathrm{Kar}(f)$ gồm 10 ô màu vàng.
+
+\textbf{Bước 2 -- Bước 5:}
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \karCell{1}{1}{KarYellow}{1} \karCell{2}{1}{KarYellow}{1;2} \karCell{3}{1}{KarYellow}{2}
+  \karCell{1}{2}{KarYellow}{1} \karCell{2}{2}{KarYellow}{1;2} \karCell{3}{2}{KarYellow}{2}
+  \karCell{1}{3}{KarYellow}{1} \karCell{2}{3}{KarYellow}{1}
+  \karCell{1}{4}{KarYellow}{1} \karCell{2}{4}{KarYellow}{1}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.54\textwidth}
+\begin{itemize}
+  \item \textbf{B2:} Các tế bào lớn:
+  (1) $x$ (2 cột $x$, 8 ô), \quad (2) $yz$ (4 ô).
+  \item \textbf{B3:} Ô $x\Bbar{y}zt$ chỉ thuộc (1), ô $\Bbar{x}yzt$ chỉ thuộc (2) $\Rightarrow$ chọn cả $x$ và $yz$.
+  \item \textbf{B4:} Hai tế bào này đã phủ hết $\mathrm{Kar}(f)$: đây là phủ tối tiểu duy nhất.
+  \item \textbf{B5:} Công thức đa thức tối tiểu:
+  \[
+    f = x \vee yz.
+  \]
+\end{itemize}
+\end{minipage}
+\end{center}
+\end{baitap}
+
+\begin{baitap}{Ví dụ 2: Tìm các công thức đa thức tối tiểu (có nhiều nghiệm)}
+Cho $f(x, y, z, t) = \Bbar{y}zt \vee \Bbar{y}\Bbar{z}\Bbar{t} \vee y\Bbar{z}\Bbar{t} \vee xyzt \vee \Bbar{x}z\Bbar{t}$.
+
+\textbf{Bước 1:} Tô các ô của từng đơn thức, $\mathrm{Kar}(f)$ gồm 9 ô.
+
+\textbf{Bước 2 -- Bước 5:}
+\begin{center}
+\begin{minipage}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.82]
+  \karCell{3}{1}{KarOrange}{2} \karCell{4}{1}{KarYellow}{2;5}
+  \karCell{1}{2}{KarYellow}{3;4} \karCell{2}{2}{KarOrange}{4} \karCell{4}{2}{KarRedCell}{3;5}
+  \karCell{1}{4}{KarOrange}{1} \karCell{2}{4}{KarOrange}{1} \karCell{3}{4}{KarYellow}{1;2} \karCell{4}{4}{KarYellow}{1;2}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.54\textwidth}
+\textbf{Các tế bào lớn:}
+\begin{enumerate}
+  \item $\Bbar{z}\Bbar{t}$ (cả hàng cuối)
+  \item $\Bbar{x}\Bbar{t}$ (2 cột $\Bbar{x}$, hàng đầu và cuối)
+  \item $\Bbar{y}zt$ (hàng $zt$, 2 cột ở 2 đầu)
+  \item $xzt$
+  \item $\Bbar{x}\Bbar{y}z$
+\end{enumerate}
+\end{minipage}
+\end{center}
+\begin{itemize}
+  \item \textbf{B3:} Các ô chỉ có một số (tô cam): các tế bào lớn nhất thiết phải chọn là (1), (2), (4): $\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{t} \vee xzt$.
+  \item \textbf{B4:} Ba tế bào này chưa phủ hết $\mathrm{Kar}(f)$: còn ô $\Bbar{x}\Bbar{y}zt$ (tô đỏ), thuộc (3) hoặc (5). Có 2 cách chọn:
+  \begin{itemize}
+    \item Cách 1: $\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{t} \vee xzt \vee \Bbar{x}\Bbar{y}z$.
+    \item Cách 2: $\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{t} \vee xzt \vee \Bbar{y}zt$.
+  \end{itemize}
+  \item \textbf{B5:} Hai công thức đơn giản như nhau, nên $f$ có 2 công thức đa thức tối tiểu:
+  \[
+    f = \Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{t} \vee xzt \vee \Bbar{x}\Bbar{y}z \qquad \text{và} \qquad f = \Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{t} \vee xzt \vee \Bbar{y}zt.
+  \]
+\end{itemize}
+\end{baitap}
+
+\begin{baitap}{Bài mẫu trình bày hoàn chỉnh}
+Cho hàm Bool theo 4 biến sau:
+\[
+  f(x, y, z, t) = \Bbar{x}y\Bbar{z}t \vee yzt \vee \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t} \vee \Bbar{y}zt \vee xyz\Bbar{t} \vee x\Bbar{z}\Bbar{t}.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Hãy tìm dạng nối rời chính tắc của hàm $f$.
+  \item Hãy tìm các công thức đa thức tối tiểu của hàm $f$.
+\end{enumerate}
+
+\textbf{Lời giải:}
+\begin{enumerate}[label=\alph*)]
+  \item Vẽ $\mathrm{Kar}(f)$ và tô lần lượt từng đơn thức (9 ô màu vàng). Mỗi ô vàng là một từ tối tiểu, nên dạng nối rời chính tắc của $f$ là:
+  \[
+    f(x, y, z, t) = xyz\Bbar{t} \vee x\Bbar{y}zt \vee xyzt \vee \Bbar{x}yzt \vee \Bbar{x}\Bbar{y}zt \vee \Bbar{x}y\Bbar{z}t \vee x\Bbar{y}\Bbar{z}\Bbar{t} \vee xy\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t}.
+  \]
+  \item Tìm công thức đa thức tối tiểu:
+  \begin{center}
+  \begin{minipage}{0.42\linewidth}
+  \centering
+  \begin{tikzpicture}[scale=0.78]
+    \karCell{2}{1}{KarYellow}{2;6}
+    \karCell{1}{2}{KarOrange}{1} \karCell{2}{2}{KarYellow}{1;2} \karCell{3}{2}{KarYellow}{1;4} \karCell{4}{2}{KarOrange}{1}
+    \karCell{3}{3}{KarOrange}{4}
+    \karCell{1}{4}{KarYellow}{3;5} \karCell{2}{4}{KarYellow}{3;6} \karCell{4}{4}{KarOrange}{5}
+    \karFourFrame{x}{y}{z}{t}
+  \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.54\linewidth}
+  Các tế bào lớn:
+  \begin{itemize}
+    \item $T_1 = zt$, \quad $T_2 = xyz$, \quad $T_3 = x\Bbar{z}\Bbar{t}$
+    \item $T_4 = \Bbar{x}yt$, \quad $T_5 = \Bbar{y}\Bbar{z}\Bbar{t}$, \quad $T_6 = xy\Bbar{t}$
+  \end{itemize}
+  Nhất thiết phải chọn: $T_1, T_4, T_5$ (chứa ô chỉ có một số).\\[4pt]
+  Còn lại 2 ô $xyz\Bbar{t}$ và $xy\Bbar{z}\Bbar{t}$ chưa phủ. Họ phủ:
+  \begin{itemize}
+    \item Chọn $T_2, T_3$: $T_1 \vee T_4 \vee T_5 \vee T_2 \vee T_3$ (5 hạng tử).
+    \item Chọn $T_6$: $T_1 \vee T_4 \vee T_5 \vee T_6$ (4 hạng tử).
+  \end{itemize}
+  $\Rightarrow$ Kết quả tối tiểu: $f = zt \vee \Bbar{x}yt \vee \Bbar{y}\Bbar{z}\Bbar{t} \vee xy\Bbar{t}$.
+  \end{minipage}
+  \end{center}
+\end{enumerate}
+\end{baitap}
+
+% ==============================================================================
+\section{Mạch logic}
+% ==============================================================================
+
+\subsection{Các cổng logic cơ bản}
+
+Biểu diễn hàm Bool thông qua các cổng logic cơ bản:
+
+\begin{center}
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\textbf{Phép cộng: Cổng OR}\\[4pt]
+\begin{tikzpicture}[scale=0.9]
+  \drawOR{or1}{(0,0)}
+  \draw[thick] (-0.9,0.16) node[left]{$x$} -- (or1-in1);
+  \draw[thick] (-0.9,-0.16) node[left]{$y$} -- (or1-in2);
+  \draw[thick] (or1-out) -- (0.9,0) node[right]{$x \vee y$};
+\end{tikzpicture}\\[4pt]
+\begin{tabular}{|c|c|c|}
+\hline
+$x$ & $y$ & $x \vee y$ \\
+\hline
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\textbf{Phép nhân: Cổng AND}\\[4pt]
+\begin{tikzpicture}[scale=0.9]
+  \drawAND{and1}{(0,0)}
+  \draw[thick] (-0.9,0.16) node[left]{$x$} -- (and1-in1);
+  \draw[thick] (-0.9,-0.16) node[left]{$y$} -- (and1-in2);
+  \draw[thick] (and1-out) -- (0.9,0) node[right]{$xy$};
+\end{tikzpicture}\\[4pt]
+\begin{tabular}{|c|c|c|}
+\hline
+$x$ & $y$ & $xy$ \\
+\hline
+0 & 0 & 0 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+1 & 1 & 1 \\
+\hline
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\centering
+\textbf{Phép phủ định: Cổng NOT}\\[4pt]
+\begin{tikzpicture}[scale=0.9]
+  \drawNOT{not1}{(0,0)}
+  \draw[thick] (-0.8,0) node[left]{$x$} -- (not1-in);
+  \draw[thick] (not1-out) -- (0.8,0) node[right]{$\Bbar{x}$};
+\end{tikzpicture}\\[12pt]
+\begin{tabular}{|c|c|}
+\hline
+$x$ & $\Bbar{x}$ \\
+\hline
+0 & 1 \\
+1 & 0 \\
+\hline
+\end{tabular}
+\end{minipage}
+\end{center}
+
+Cổng AND, OR có thể có nhiều hơn 2 đầu vào, ví dụ AND 3 đầu vào tính $xyz$.
+
+\begin{baitap}{Ví dụ: Mạch logic của một biểu thức}
+\textbf{Ví dụ 1:} Vẽ mạch cho $f = xy \vee \Bbar{z}$.
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \drawAND{a}{(0,0.6)}
+  \drawNOT{n}{(0,-0.6)}
+  \drawOR{o}{(1.6,0)}
+  \draw[thick] (-1.0,0.76) node[left]{$x$} -- (a-in1);
+  \draw[thick] (-1.0,0.44) node[left]{$y$} -- (a-in2);
+  \draw[thick] (-1.0,-0.6) node[left]{$z$} -- (n-in);
+  \draw[thick] (a-out) -| ($(o-in1)+(-0.25,0)$) -- (o-in1);
+  \draw[thick] (n-out) -| ($(o-in2)+(-0.25,0)$) -- (o-in2);
+  \draw[thick] (o-out) -- (2.5,0) node[right]{$xy \vee \Bbar{z}$};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\begin{itemize}
+  \item Bước 1: cổng AND tính $xy$.
+  \item Bước 2: cổng NOT tính $\Bbar{z}$.
+  \item Bước 3: cổng OR gộp lại.
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\textbf{Ví dụ 2:} Mạch sau tính biểu thức nào?
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \drawOR{o}{(0,0.6)}
+  \drawNOT{n}{(0,-0.6)}
+  \drawAND{a}{(1.6,0)}
+  \draw[thick] (-1.0,0.76) node[left]{$x$} -- (o-in1);
+  \draw[thick] (-1.0,0.44) node[left]{$y$} -- (o-in2);
+  \draw[thick] (-1.0,-0.6) node[left]{$z$} -- (n-in);
+  \draw[thick] (o-out) -- ++(0.5,0) node[midway, above]{\footnotesize $x \vee y$} |- (a-in1);
+  \draw[thick] (n-out) -- ++(0.5,0) node[midway, below]{\footnotesize $\Bbar{z}$} |- (a-in2);
+  \draw[thick] (a-out) -- (2.5,0) node[right]{$(x \vee y)\Bbar{z}$};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+Đọc từ trái sang phải, ghi biểu thức ở đầu ra mỗi cổng $\Rightarrow$ biểu thức là $(x \vee y)\Bbar{z}$.
+\end{minipage}
+\end{center}
+\end{baitap}
+
+\subsection{Cổng NAND và NOR}
+
+\begin{itemize}
+  \item \textbf{Cổng NAND:} Là cổng bù của AND: \quad $X \text{ nand } Y = \Bbar{XY}$.
+  \item \textbf{Cổng NOR:} Là cổng bù của OR: \quad $X \text{ nor } Y = \Bbar{X + Y}$.
+\end{itemize}
+
+\begin{center}
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \drawNAND{na}{(0,0)}
+  \draw[thick] (-0.9,0.16) node[left]{$X$} -- (na-in1);
+  \draw[thick] (-0.9,-0.16) node[left]{$Y$} -- (na-in2);
+  \draw[thick] (na-out) -- (1.0,0) node[right]{$\Bbar{XY}$};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \drawNOR{no}{(0,0)}
+  \draw[thick] (-0.9,0.16) node[left]{$X$} -- (no-in1);
+  \draw[thick] (-0.9,-0.16) node[left]{$Y$} -- (no-in2);
+  \draw[thick] (no-out) -- (1.0,0) node[right]{$\Bbar{X + Y}$};
+\end{tikzpicture}
+\end{minipage}
+\end{center}
+
+\textbf{\textcolor{PrimaryBlue}{Tính chất đặc biệt:}} Mọi mạch logic đều có thể chuyển đổi về chỉ dùng toàn cổng NAND hoặc toàn cổng NOR.
+\begin{itemize}
+  \item \textbf{Ví dụ 1:} $X \text{ nand } X = \Bbar{XX} = \Bbar{X} \Rightarrow$ cổng NOT làm từ 1 cổng NAND.
+  \item \textbf{Ví dụ 2:} $(X \text{ nand } Y) \text{ nand } (X \text{ nand } Y) = \Bbar{\Bbar{XY}} = XY \Rightarrow$ cổng AND làm từ 2 cổng NAND.
+\end{itemize}
+
+\subsection{Thiết kế mạch logic tổng hợp}
+
+\textbf{Quy trình 5 bước:}
+\begin{enumerate}
+  \item Đặt biến đầu vào và hàm đầu ra.
+  \item Thiết lập bảng chân trị.
+  \item Viết biểu thức logic (dạng nối rời chính tắc).
+  \item Tìm công thức tối tiểu (dùng Karnaugh).
+  \item Vẽ sơ đồ mạch logic tương ứng.
+\end{enumerate}
+Công thức càng tối tiểu thì mạch càng dùng ít cổng $\Rightarrow$ rẻ hơn, nhanh hơn, ít hỏng hơn.
+
+\begin{baitap}{Ví dụ thiết kế mạch logic tổng hợp}
+Một ngôi nhà có 3 công tắc, người chủ nhà muốn bóng đèn sáng khi cả 3 công tắc đều hở, hoặc khi công tắc 1 và 2 đóng còn công tắc thứ 3 hở. Hãy thiết kế mạch logic thực hiện sao cho số cổng cơ bản sử dụng là ít nhất.
+
+\textbf{Giải:}
+\begin{itemize}
+  \item \textbf{Bước 1:} Gọi 3 công tắc lần lượt là $A, B, C$. Bóng đèn là $Y$. Trạng thái công tắc đóng là logic $1$, hở là $0$. Trạng thái đèn sáng là logic $1$, tắt là $0$.
+  \item \textbf{Bước 2:} Lập bảng chân trị:
+  \begin{center}
+  \begin{tabular}{|c|c|c|c|l|}
+  \hline
+  $A$ & $B$ & $C$ & $Y$ & Từ tối tiểu \\
+  \hline
+  0 & 0 & 0 & \textcolor{AccentRed}{1} & $\Bbar{A}\Bbar{B}\Bbar{C}$ (Sáng) \\
+  0 & 0 & 1 & 0 & \\
+  0 & 1 & 0 & 0 & \\
+  0 & 1 & 1 & 0 & \\
+  1 & 0 & 0 & 0 & \\
+  1 & 0 & 1 & 0 & \\
+  1 & 1 & 0 & \textcolor{AccentRed}{1} & $AB\Bbar{C}$ (Sáng) \\
+  1 & 1 & 1 & 0 & \\
+  \hline
+  \end{tabular}
+  \end{center}
+  \item \textbf{Bước 3:} Từ bảng chân trị ta có biểu thức ngõ ra: $Y = \Bbar{A}\Bbar{B}\Bbar{C} + AB\Bbar{C}$.
+  \item \textbf{Bước 4:} Hai ô $000$ và $110$ không kề nhau trên bìa Karnaugh nên không gom được. Công thức đa thức tối tiểu vẫn là:
+  \[
+    Y = \Bbar{A}\Bbar{B}\Bbar{C} + AB\Bbar{C}.
+  \]
+  \item \textbf{Bước 5:} Mạch logic tương ứng (dùng 3 cổng NOT, 2 cổng AND 3 đầu vào và 1 cổng OR):
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85]
+    \drawNOT{nA}{(0,1.6)} \drawNOT{nB}{(0,0.9)} \drawNOT{nC}{(0,0.2)}
+    \drawNOT{nC2}{(0,-1.4)}
+    \drawAND{a1}{(1.8,0.9)}
+    \drawAND{a2}{(1.8,-0.9)}
+    \drawOR{o1}{(3.4,0)}
+    \draw[thick] (-1.1,1.6) node[left]{$A$} -- (nA-in);
+    \draw[thick] (-1.1,0.9) node[left]{$B$} -- (nB-in);
+    \draw[thick] (-1.1,0.2) node[left]{$C$} -- (nC-in);
+    \draw[thick] (nA-out) -- ++(0.3,0) |- (a1-in1);
+    \draw[thick] (nB-out) -- (a1-inM);
+    \draw[thick] (nC-out) -- ++(0.3,0) |- (a1-in2);
+    \draw[thick] (-1.1,-0.5) node[left]{$A$} -- ++(1.9,0) |- (a2-in1);
+    \draw[thick] (-1.1,-0.9) node[left]{$B$} -- (a2-inM);
+    \draw[thick] (-1.1,-1.4) node[left]{$C$} -- (nC2-in);
+    \draw[thick] (nC2-out) -- ++(0.3,0) |- (a2-in2);
+    \draw[thick] (a1-out) -| ($(o1-in1)+(-0.3,0)$) -- (o1-in1);
+    \draw[thick] (a2-out) -| ($(o1-in2)+(-0.3,0)$) -- (o1-in2);
+    \draw[thick] (o1-out) -- (4.3,0) node[right]{$Y$};
+  \end{tikzpicture}
+  \end{center}
+\end{itemize}
+\end{baitap}
+
+% ==============================================================================
+\clearpage
+\section{Bài tập và lời giải mẫu}
+% ==============================================================================
+
+\subsection{Danh sách bài tập}
+
+\begin{baitap}{Bài tập ôn tập}
+\textbf{Câu 1:} Cho hàm Bool 4 biến $f(x, y, z, t) = xz\Bbar{t} \vee x\Bbar{y}t \vee yt \vee \Bbar{x}\Bbar{y}\Bbar{z} \vee \Bbar{x}\Bbar{z}t \vee \Bbar{x}y\Bbar{z}\Bbar{t}$.
+\begin{enumerate}[label=\alph*)]
+  \item Tìm dạng nối rời chính tắc.
+  \item Tìm công thức đa thức tối tiểu.
+  \item Vẽ sơ đồ mạch logic.
+\end{enumerate}
+
+\textbf{Câu 2:} Cho biết tập các giá trị làm hàm bằng $0$: $f^{-1}(0) = \{0011, 0110, 1100, 1110, 1001\}$ (thứ tự biến $x, y, z, t$). Thực hiện các yêu cầu tương tự Câu 1.
+
+\textbf{Câu 3:} Tìm dạng nối rời chính tắc của hàm $f(x, y, z) = x \vee \Bbar{y}z$.
+
+\textbf{Câu 4:} Dùng biểu đồ Karnaugh, tìm công thức đa thức tối tiểu của hàm bầu cử 3 phiếu: $f(x, y, z) = \Bbar{x}yz \vee x\Bbar{y}z \vee xy\Bbar{z} \vee xyz$.
+
+\textbf{Câu 5:} Chứng minh trong mọi đại số Bool: \quad a) $x \wedge (x \vee y) = x$ \qquad b) $\Bbar{x \vee y} = \Bbar{x} \wedge \Bbar{y}$.
+
+\textbf{Câu 6:} Vẽ mạch logic cho các hàm: \quad a) $f = (x \vee \Bbar{y})z$ \qquad b) $g = \Bbar{x}y \vee x\Bbar{z} \vee yz$.
+
+\textbf{Câu 7 (Đèn cầu thang):} Một bóng đèn ở cầu thang được điều khiển bởi 2 công tắc $A$ (chân cầu thang) và $B$ (đầu cầu thang). Gạt bất kỳ công tắc nào thì đèn đổi trạng thái (đang sáng thành tắt, đang tắt thành sáng). Biết khi cả hai công tắc cùng hở thì đèn tắt. Hãy thiết kế mạch logic điều khiển đèn.
+
+\textbf{Câu 8:} Cho $f(x, y, z, t) = \Bbar{x}\Bbar{z} \vee xyz \vee \Bbar{y}\Bbar{z}t \vee \Bbar{x}yt$. Vẽ $\mathrm{Kar}(f)$, tìm tất cả các tế bào lớn và công thức đa thức tối tiểu.
+\end{baitap}
+
+\subsection{Lời giải các bài mẫu}
+
+\begin{baitap}{Lời giải Câu 2 (Cho trước $f^{-1}(0)$)}
+$f^{-1}(0) = \{0011, 0110, 1100, 1110, 1001\}$: $f = 0$ tại 5 bộ giá trị, $f = 1$ tại $16 - 5 = 11$ bộ còn lại.
+
+\begin{center}
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \karCell{1}{1}{KarYellow}{1} \karCell{2}{1}{KarGray}{0} \karCell{3}{1}{KarGray}{0} \karCell{4}{1}{KarYellow}{1}
+  \karCell{1}{2}{KarYellow}{1} \karCell{2}{2}{KarYellow}{1} \karCell{3}{2}{KarYellow}{1} \karCell{4}{2}{KarGray}{0}
+  \karCell{1}{3}{KarGray}{0} \karCell{2}{3}{KarYellow}{1} \karCell{3}{3}{KarYellow}{1} \karCell{4}{3}{KarYellow}{1}
+  \karCell{1}{4}{KarYellow}{1} \karCell{2}{4}{KarGray}{0} \karCell{3}{4}{KarYellow}{1} \karCell{4}{4}{KarYellow}{1}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.52\textwidth}
+\begin{itemize}
+  \item \textbf{Bước 1:} Đánh dấu 5 ô bằng $0$ (màu xám): $0011 = \Bbar{x}\Bbar{y}zt$, $0110 = \Bbar{x}yz\Bbar{t}$, $1100 = xy\Bbar{z}\Bbar{t}$, $1110 = xyz\Bbar{t}$, $1001 = x\Bbar{y}\Bbar{z}t$.
+  \item \textbf{Bước 2:} 11 ô còn lại bằng $1$ (màu vàng).
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\textbf{a) Dạng nối rời chính tắc:}
+\[
+  f = x\Bbar{y}z\Bbar{t} \vee \Bbar{x}\Bbar{y}z\Bbar{t} \vee x\Bbar{y}zt \vee xyzt \vee \Bbar{x}yzt \vee xy\Bbar{z}t \vee \Bbar{x}y\Bbar{z}t \vee \Bbar{x}\Bbar{y}\Bbar{z}t \vee x\Bbar{y}\Bbar{z}\Bbar{t} \vee \Bbar{x}y\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t}.
+\]
+
+\textbf{b) Công thức đa thức tối tiểu:}
+\begin{center}
+\begin{minipage}{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \karCell{1}{1}{KarYellow}{3;4} \karCell{4}{1}{KarOrange}{3}
+  \karCell{1}{2}{KarRedCell}{4;5} \karCell{2}{2}{KarYellow}{1;5} \karCell{3}{2}{KarOrange}{1}
+  \karCell{2}{3}{KarOrange}{1} \karCell{3}{3}{KarYellow}{1;2} \karCell{4}{3}{KarOrange}{2}
+  \karCell{1}{4}{KarOrange}{3} \karCell{3}{4}{KarOrange}{2} \karCell{4}{4}{KarYellow}{2;3}
+  \karFourFrame{x}{y}{z}{t}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{0.52\textwidth}
+Các tế bào lớn:
+\begin{itemize}
+  \item $T_1 = yt$ (2 cột $y$, 2 hàng $t$)
+  \item $T_2 = \Bbar{x}\Bbar{z}$ (2 cột $\Bbar{x}$, 2 hàng $\Bbar{z}$)
+  \item $T_3 = \Bbar{y}\Bbar{t}$ (4 góc)
+  \item $T_4 = x\Bbar{y}z$ (cột $x\Bbar{y}$, 2 hàng $z$)
+  \item $T_5 = xzt$ (hàng $zt$, 2 cột $x$)
+\end{itemize}
+Nhất thiết phải chọn: $T_1, T_2, T_3$. Còn ô $x\Bbar{y}zt$ chưa phủ: chọn $T_4$ hoặc $T_5$.
+\end{minipage}
+\end{center}
+Hai công thức đa thức tối tiểu:
+\[
+  f = yt \vee \Bbar{x}\Bbar{z} \vee \Bbar{y}\Bbar{t} \vee x\Bbar{y}z \qquad \text{và} \qquad f = yt \vee \Bbar{x}\Bbar{z} \vee \Bbar{y}\Bbar{t} \vee xzt.
+\]
+
+\textbf{c) Sơ đồ mạch logic} cho $f = yt \vee \Bbar{x}\Bbar{z} \vee \Bbar{y}\Bbar{t} \vee xzt$ (tổng cộng: 4 cổng NOT, 4 cổng AND, 1 cổng OR 4 đầu vào):
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+  \drawAND{a1}{(1.2,1.5)}
+  \drawNOT{nx}{(-0.5,0.75)} \drawNOT{nz}{(-0.5,0.35)} \drawAND{a2}{(1.2,0.55)}
+  \drawNOT{ny}{(-0.5,-0.25)} \drawNOT{nt}{(-0.5,-0.65)} \drawAND{a3}{(1.2,-0.45)}
+  \drawAND{a4}{(1.2,-1.5)}
+  \drawOR{o1}{(3.0,0)}
+  % Inputs
+  \draw[thick] (-1.6,1.66) node[left]{$y$} -- (a1-in1);
+  \draw[thick] (-1.6,1.34) node[left]{$t$} -- (a1-in2);
+  \draw[thick] (-1.6,0.75) node[left]{$x$} -- (nx-in); \draw[thick] (nx-out) -- (a2-in1);
+  \draw[thick] (-1.6,0.35) node[left]{$z$} -- (nz-in); \draw[thick] (nz-out) -- (a2-in2);
+  \draw[thick] (-1.6,-0.25) node[left]{$y$} -- (ny-in); \draw[thick] (ny-out) -- (a3-in1);
+  \draw[thick] (-1.6,-0.65) node[left]{$t$} -- (nt-in); \draw[thick] (nt-out) -- (a3-in2);
+  \draw[thick] (-1.9,-1.20) node[left]{$x$} -- ++(0.3,0) |- (a4-in1);
+  \draw[thick] (-1.9,-1.50) node[left]{$z$} -- (a4-inM);
+  \draw[thick] (-1.9,-1.80) node[left]{$t$} -- ++(0.3,0) |- (a4-in2);
+  % To OR
+  \draw[thick] (a1-out) -| ($(o1-in1)+(-0.35,0)$) -- (o1-in1);
+  \draw[thick] (a2-out) -| ($(o1-in1)+(-0.45,-0.08)$) -- ($(o1-in1)+(0,-0.08)$);
+  \draw[thick] (a3-out) -| ($(o1-in2)+(-0.45,0.08)$) -- ($(o1-in2)+(0,0.08)$);
+  \draw[thick] (a4-out) -| ($(o1-in2)+(-0.35,0)$) -- (o1-in2);
+  \draw[thick] (o1-out) -- (3.8,0) node[right]{$f$};
+\end{tikzpicture}
+\end{center}
+\end{baitap}
+
+\begin{baitap}{Lời giải Câu 7 (Đèn cầu thang)}
+\begin{itemize}
+  \item \textbf{Bước 1:} Hai công tắc $A, B$: đóng $= 1$, hở $= 0$. Đèn $Y$: sáng $= 1$, tắt $= 0$.
+  \item \textbf{Bước 2:} Lập bảng chân trị ($A = B = 0 \Rightarrow$ đèn tắt; gạt 1 công tắc $\Rightarrow$ sáng; gạt tiếp công tắc còn lại $\Rightarrow$ tắt):
+  \begin{center}
+  \begin{tabular}{|c|c|c|l|}
+  \hline
+  $A$ & $B$ & $Y$ & Từ tối tiểu \\
+  \hline
+  0 & 0 & 0 & \\
+  0 & 1 & \textcolor{AccentRed}{1} & $\Bbar{A}B$ \\
+  1 & 0 & \textcolor{AccentRed}{1} & $A\Bbar{B}$ \\
+  1 & 1 & 0 & \\
+  \hline
+  \end{tabular}
+  \end{center}
+  \item \textbf{Bước 3:} $Y = \Bbar{A}B \vee A\Bbar{B}$ (đèn sáng khi và chỉ khi đúng một công tắc đóng --- phép XOR).
+  \item \textbf{Bước 4:} Hai ô $01$ và $10$ khác nhau ở cả hai biến $\Rightarrow$ không kề nhau, không gom được. Công thức tối tiểu: $Y = \Bbar{A}B \vee A\Bbar{B}$.
+  \item \textbf{Bước 5:} Mạch logic (2 NOT, 2 AND, 1 OR; có thể thay toàn bộ bằng một cổng XOR: $Y = A \oplus B$):
+  \begin{center}
+  \begin{tikzpicture}[scale=0.85]
+    \drawNOT{nA}{(0,0.95)} \drawAND{a1}{(1.5,0.75)}
+    \drawNOT{nB}{(0,-0.95)} \drawAND{a2}{(1.5,-0.75)}
+    \drawOR{o1}{(3.0,0)}
+    \draw[thick] (-1.0,0.95) node[left]{$A$} -- (nA-in);
+    \draw[thick] (nA-out) -| ($(a1-in1)+(-0.2,0)$) -- (a1-in1);
+    \draw[thick] (-1.0,0.59) node[left]{$B$} -- (a1-in2);
+    \draw[thick] (-1.0,-0.59) node[left]{$A$} -- (a2-in1);
+    \draw[thick] (-1.0,-0.95) node[left]{$B$} -- (nB-in);
+    \draw[thick] (nB-out) -| ($(a2-in2)+(-0.2,0)$) -- (a2-in2);
+    \draw[thick] (a1-out) -| ($(o1-in1)+(-0.25,0)$) -- (o1-in1);
+    \draw[thick] (a2-out) -| ($(o1-in2)+(-0.25,0)$) -- (o1-in2);
+    \draw[thick] (o1-out) -- (3.8,0) node[right]{$Y$};
+  \end{tikzpicture}
+  \end{center}
+\end{itemize}
+\end{baitap}
+
+\begin{baitap}{Bài tập mẫu 1: Cho trước $f^{-1}(0)$}
+Cho hàm Boole $f$ theo 4 biến $x, y, z, t$, biết $f^{-1}(0) = \{0100, 1100, 0001, 1001, 0011\}$.
+\begin{enumerate}[label=\alph*)]
+  \item Hãy tìm dạng nối rời chính tắc của hàm $f$.
+  \item Hãy tìm (các) công thức đa thức tối tiểu của hàm $f$.
+  \item Hãy vẽ sơ đồ mạch cho một công thức đa thức tối tiểu của hàm $f$ vừa tìm được.
+\end{enumerate}
+
+\textbf{Lời giải:}
+\begin{enumerate}[label=\alph*)]
+  \item Đánh dấu 5 ô bằng $0$ (màu xám): $0100 = \Bbar{x}y\Bbar{z}\Bbar{t}$, $1100 = xy\Bbar{z}\Bbar{t}$, $0001 = \Bbar{x}\Bbar{y}\Bbar{z}t$, $1001 = x\Bbar{y}\Bbar{z}t$, $0011 = \Bbar{x}\Bbar{y}zt$. Còn lại $16 - 5 = 11$ ô bằng $1$:
+  \[
+    f = x\Bbar{y}z\Bbar{t} \vee xyz\Bbar{t} \vee \Bbar{x}yz\Bbar{t} \vee \Bbar{x}\Bbar{y}z\Bbar{t} \vee x\Bbar{y}zt \vee xyzt \vee \Bbar{x}yzt \vee xy\Bbar{z}t \vee \Bbar{x}y\Bbar{z}t \vee x\Bbar{y}\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t}.
+  \]
+  \item Các tế bào lớn:
+  \begin{center}
+  \begin{minipage}{0.42\linewidth}
+  \centering
+  \begin{tikzpicture}[scale=0.78]
+    \karCell{1}{1}{KarYellow}{1;4;5} \karCell{2}{1}{KarYellow}{1;2;4} \karCell{3}{1}{KarYellow}{1;2} \karCell{4}{1}{KarYellow}{1;5}
+    \karCell{1}{2}{KarOrange}{4} \karCell{2}{2}{KarYellow}{2;3;4} \karCell{3}{2}{KarYellow}{2;3}
+    \karCell{2}{3}{KarOrange}{3} \karCell{3}{3}{KarOrange}{3}
+    \karCell{1}{4}{KarOrange}{5} \karCell{4}{4}{KarOrange}{5}
+    \karFourFrame{x}{y}{z}{t}
+  \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.54\linewidth}
+  \begin{itemize}
+    \item $T_1 = z\Bbar{t}$ (cả hàng $z\Bbar{t}$)
+    \item $T_2 = yz$ (2 cột $y$, 2 hàng $z$)
+    \item $T_3 = yt$ (2 cột $y$, 2 hàng $t$)
+    \item $T_4 = xz$ (2 cột $x$, 2 hàng $z$)
+    \item $T_5 = \Bbar{y}\Bbar{t}$ (4 góc)
+  \end{itemize}
+  Nhất thiết phải chọn: $T_3, T_4, T_5$. Còn ô $\Bbar{x}yz\Bbar{t}$ (số $1;2$) chưa phủ: chọn $T_1$ hoặc $T_2$.
+  \end{minipage}
+  \end{center}
+  Hai công thức tối tiểu (đơn giản như nhau):
+  \[
+    f = xz \vee yt \vee \Bbar{y}\Bbar{t} \vee z\Bbar{t} \qquad \text{và} \qquad f = xz \vee yt \vee \Bbar{y}\Bbar{t} \vee yz.
+  \]
+  \item Vẽ mạch cho công thức $f = xz \vee yz \vee yt \vee \Bbar{y}\Bbar{t}$ (chọn $yz$ thay vì $z\Bbar{t}$ để không cần thêm cổng NOT nào; tổng cộng: 2 cổng NOT, 4 cổng AND, 1 cổng OR 4 đầu vào):
+  \begin{center}
+  \begin{tikzpicture}[scale=0.8]
+    \drawAND{a1}{(1.2,1.5)}
+    \drawAND{a2}{(1.2,0.55)}
+    \drawNOT{ny}{(-0.5,-0.25)} \drawNOT{nt}{(-0.5,-0.65)} \drawAND{a3}{(1.2,-0.45)}
+    \drawAND{a4}{(1.2,-1.5)}
+    \drawOR{o1}{(3.0,0)}
+    \draw[thick] (-1.6,1.66) node[left]{$x$} -- (a1-in1);
+    \draw[thick] (-1.6,1.34) node[left]{$z$} -- (a1-in2);
+    \draw[thick] (-1.6,0.71) node[left]{$y$} -- (a2-in1);
+    \draw[thick] (-1.6,0.39) node[left]{$z$} -- (a2-in2);
+    \draw[thick] (-1.6,-0.25) node[left]{$y$} -- (ny-in); \draw[thick] (ny-out) -- (a3-in1);
+    \draw[thick] (-1.6,-0.65) node[left]{$t$} -- (nt-in); \draw[thick] (nt-out) -- (a3-in2);
+    \draw[thick] (-1.6,-1.34) node[left]{$y$} -- (a4-in1);
+    \draw[thick] (-1.6,-1.66) node[left]{$t$} -- (a4-in2);
+    \draw[thick] (a1-out) -| ($(o1-in1)+(-0.35,0)$) -- (o1-in1);
+    \draw[thick] (a2-out) -| ($(o1-in1)+(-0.45,-0.08)$) -- ($(o1-in1)+(0,-0.08)$);
+    \draw[thick] (a3-out) -| ($(o1-in2)+(-0.45,0.08)$) -- ($(o1-in2)+(0,0.08)$);
+    \draw[thick] (a4-out) -| ($(o1-in2)+(-0.35,0)$) -- (o1-in2);
+    \draw[thick] (o1-out) -- (3.8,0) node[right]{$f$};
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}{Bài tập mẫu 2: Cho trước $f^{-1}(1)$}
+Cho hàm Boole $f$ theo 4 biến $x, y, z, t$, biết $f^{-1}(1) = \{0000, 0010, 1000, 1010, 0101, 0111, 1101, 1111, 1110\}$.
+\begin{enumerate}[label=\alph*)]
+  \item Hãy tìm dạng nối rời chính tắc của hàm $f$.
+  \item Hãy tìm (các) công thức đa thức tối tiểu của hàm $f$.
+  \item Hãy vẽ sơ đồ mạch cho một công thức đa thức tối tiểu của hàm $f$ vừa tìm được.
+\end{enumerate}
+
+\textbf{Lời giải:}
+\begin{enumerate}[label=\alph*)]
+  \item $f^{-1}(1)$ cho trực tiếp các bộ làm $f = 1$ (không cần lấy phần bù): $0000, 0010, 1000, 1010 \to 4$ ô ở 4 góc; $0101, 0111, 1101, 1111 \to 4$ ô ở giữa; $1110 \to$ ô $xyz\Bbar{t}$. Dạng nối rời chính tắc (9 từ tối tiểu):
+  \[
+    f = \Bbar{x}\Bbar{y}\Bbar{z}\Bbar{t} \vee \Bbar{x}\Bbar{y}z\Bbar{t} \vee x\Bbar{y}\Bbar{z}\Bbar{t} \vee x\Bbar{y}z\Bbar{t} \vee \Bbar{x}y\Bbar{z}t \vee \Bbar{x}yzt \vee xy\Bbar{z}t \vee xyzt \vee xyz\Bbar{t}.
+  \]
+  \item Các tế bào lớn:
+  \begin{center}
+  \begin{minipage}{0.42\linewidth}
+  \centering
+  \begin{tikzpicture}[scale=0.78]
+    \karCell{1}{1}{KarYellow}{1;3} \karCell{2}{1}{KarRedCell}{3;4} \karCell{4}{1}{KarOrange}{1}
+    \karCell{2}{2}{KarYellow}{2;4} \karCell{3}{2}{KarOrange}{2}
+    \karCell{2}{3}{KarOrange}{2} \karCell{3}{3}{KarOrange}{2}
+    \karCell{1}{4}{KarOrange}{1} \karCell{4}{4}{KarOrange}{1}
+    \karFourFrame{x}{y}{z}{t}
+  \end{tikzpicture}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.54\linewidth}
+  \begin{itemize}
+    \item $T_1 = \Bbar{y}\Bbar{t}$ (4 góc)
+    \item $T_2 = yt$ (4 ô giữa)
+    \item $T_3 = xz\Bbar{t}$ (hàng $z\Bbar{t}$, 2 cột $x$)
+    \item $T_4 = xyz$ (cột $xy$, 2 hàng $z$)
+  \end{itemize}
+  Nhất thiết phải chọn: $T_1, T_2$. Còn ô $xyz\Bbar{t}$ (số $3;4$) chưa phủ: chọn $T_3$ hoặc $T_4$.
+  \end{minipage}
+  \end{center}
+  Hai công thức đa thức tối tiểu:
+  \[
+    f = \Bbar{y}\Bbar{t} \vee yt \vee xz\Bbar{t} \qquad \text{và} \qquad f = \Bbar{y}\Bbar{t} \vee yt \vee xyz.
+  \]
+  \item Vẽ mạch cho công thức $f = \Bbar{y}\Bbar{t} \vee yt \vee xyz$ (tổng cộng: 2 cổng NOT, 3 cổng AND, 1 cổng OR 3 đầu vào; nhận xét: $\Bbar{y}\Bbar{t} \vee yt$ bằng $1$ khi $y = t$):
+  \begin{center}
+  \begin{tikzpicture}[scale=0.8]
+    \drawNOT{ny}{(-0.5,1.25)} \drawNOT{nt}{(-0.5,0.85)} \drawAND{a1}{(1.2,1.05)}
+    \drawAND{a2}{(1.2,0)}
+    \drawAND{a3}{(1.2,-1.05)}
+    \drawOR{o1}{(3.0,0)}
+    \draw[thick] (-1.6,1.25) node[left]{$y$} -- (ny-in); \draw[thick] (ny-out) -- (a1-in1);
+    \draw[thick] (-1.6,0.85) node[left]{$t$} -- (nt-in); \draw[thick] (nt-out) -- (a1-in2);
+    \draw[thick] (-1.6,0.16) node[left]{$y$} -- (a2-in1);
+    \draw[thick] (-1.6,-0.16) node[left]{$t$} -- (a2-in2);
+    \draw[thick] (-1.9,-0.75) node[left]{$x$} -- ++(0.3,0) |- (a3-in1);
+    \draw[thick] (-1.9,-1.05) node[left]{$y$} -- (a3-inM);
+    \draw[thick] (-1.9,-1.35) node[left]{$z$} -- ++(0.3,0) |- (a3-in2);
+    \draw[thick] (a1-out) -| ($(o1-in1)+(-0.35,0)$) -- (o1-in1);
+    \draw[thick] (a2-out) -- (o1-inM);
+    \draw[thick] (a3-out) -| ($(o1-in2)+(-0.35,0)$) -- (o1-in2);
+    \draw[thick] (o1-out) -- (3.8,0) node[right]{$f$};
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{baitap}
+
+\begin{baitap}{Bài 8: Phân tích mạch logic}
+Cho mạch như hình bên.
+\begin{enumerate}[label=\alph*)]
+  \item Viết biểu thức hàm $Y$ theo các biến $A, B, C, D$.
+  \item Rút gọn hàm logic này. Vẽ lại mạch với hàm rút gọn.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.82]
+  % Các thanh dọc A, \bar{A}, B, \bar{B}, C, \bar{C}, D
+  \foreach \x/\lbl in {0/A, 0.5/\Bbar{A}, 1.1/B, 1.6/\Bbar{B}, 2.2/C, 2.7/\Bbar{C}, 3.3/D} {
+    \draw[thick] (\x,-2.3) -- (\x,2.1);
+    \node[below] at (\x,-2.3) {$\lbl$};
+  }
+  \node[above] at (0,2.1) {$A$};
+  \node[above] at (1.1,2.1) {$B$};
+  \node[above] at (2.2,2.1) {$C$};
+  \node[above] at (3.3,2.1) {$D$};
+  % Các cổng NOT ở đầu thanh bù
+  \foreach \x/\xb in {0/0.5, 1.1/1.6, 2.2/2.7} {
+    \fill (\x,1.9) circle (1.8pt);
+    \draw[thick] (\x,1.9) -- (\xb,1.9) -- (\xb,1.6);
+    \draw[thick, fill=white] (\xb-0.18,1.6) -- (\xb+0.18,1.6) -- (\xb,1.2) -- cycle;
+    \draw[thick, fill=white] (\xb,1.14) circle (0.06);
+  }
+  % 3 cổng AND
+  \drawAND{a1}{(5.4,0.45)}
+  \drawAND{a2}{(5.4,-0.55)}
+  \drawAND{a3}{(5.4,-1.55)}
+  \drawOR{o1}{(7.1,-0.55)}
+  % Đầu vào AND 1: \bar{A}, \bar{B}, \bar{C}
+  \draw[thick] (0.5,0.61) -- (a1-in1); \fill (0.5,0.61) circle (1.8pt);
+  \draw[thick] (1.6,0.45) -- (a1-inM); \fill (1.6,0.45) circle (1.8pt);
+  \draw[thick] (2.7,0.29) -- (a1-in2); \fill (2.7,0.29) circle (1.8pt);
+  % Đầu vào AND 2: A, \bar{B}, \bar{C}
+  \draw[thick] (0,-0.39) -- (a2-in1); \fill (0,-0.39) circle (1.8pt);
+  \draw[thick] (1.6,-0.55) -- (a2-inM); \fill (1.6,-0.55) circle (1.8pt);
+  \draw[thick] (2.7,-0.71) -- (a2-in2); \fill (2.7,-0.71) circle (1.8pt);
+  % Đầu vào AND 3: \bar{A}, \bar{B}, D
+  \draw[thick] (0.5,-1.39) -- (a3-in1); \fill (0.5,-1.39) circle (1.8pt);
+  \draw[thick] (1.6,-1.55) -- (a3-inM); \fill (1.6,-1.55) circle (1.8pt);
+  \draw[thick] (3.3,-1.71) -- (a3-in2); \fill (3.3,-1.71) circle (1.8pt);
+  % Đầu ra OR
+  \draw[thick] (a1-out) -| ($(o1-in1)+(-0.35,0)$) -- (o1-in1);
+  \draw[thick] (a2-out) -- (o1-inM);
+  \draw[thick] (a3-out) -| ($(o1-in2)+(-0.35,0)$) -- (o1-in2);
+  \draw[thick] (o1-out) -- (8.0,-0.55) node[right]{$Y$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Lời giải:}
+\begin{enumerate}[label=\alph*)]
+  \item Đọc đầu vào của từng cổng AND (chấm tròn là dây nối vào thanh dọc):
+  \begin{itemize}
+    \item AND 1 (trên): $\Bbar{A}, \Bbar{B}, \Bbar{C} \Rightarrow \Bbar{A}\Bbar{B}\Bbar{C}$.
+    \item AND 2 (giữa): $A, \Bbar{B}, \Bbar{C} \Rightarrow A\Bbar{B}\Bbar{C}$.
+    \item AND 3 (dưới): $\Bbar{A}, \Bbar{B}, D \Rightarrow \Bbar{A}\Bbar{B}D$.
+  \end{itemize}
+  Cổng OR cộng 3 đầu ra lại: $Y = \Bbar{A}\Bbar{B}\Bbar{C} + A\Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D$ (mạch gốc dùng 3 NOT, 3 AND 3 đầu vào, 1 OR 3 đầu vào).
+
+  \item Rút gọn hàm $Y$:
+  \begin{itemize}
+    \item \textbf{Cách 1 (Đại số Bool):}
+    \begin{align*}
+      Y &= \Bbar{A}\Bbar{B}\Bbar{C} + A\Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D \\
+        &= (\Bbar{A} + A)\Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D && \text{(phân phối)} \\
+        &= 1 \cdot \Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D = \Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D && \text{(phần tử bù, trung hòa)}
+    \end{align*}
+    \item \textbf{Cách 2 (Kiểm tra bằng Karnaugh):}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.78]
+      \karCell{4}{2}{KarYellow}{1}
+      \karCell{1}{3}{KarYellow}{1} \karCell{4}{3}{KarYellow}{1}
+      \karCell{1}{4}{KarYellow}{1} \karCell{4}{4}{KarYellow}{1}
+      \karFourFrame{A}{B}{C}{D}
+    \end{tikzpicture}
+    \end{center}
+    $\Bbar{B}\Bbar{C}$ gồm 4 ô (2 cột $\Bbar{B}$, 2 hàng $\Bbar{C}$); $\Bbar{A}\Bbar{B}D$ gồm 2 ô. Kết quả: $Y = \Bbar{B}\Bbar{C} + \Bbar{A}\Bbar{B}D$.
+  \end{itemize}
+
+  Vẽ lại mạch rút gọn (chỉ cần 2 cổng AND, 1 cổng OR 2 đầu vào; thực tế chỉ cần 1 cổng NOT cho $B$ nối vào cả hai cổng AND):
+  \begin{center}
+  \begin{tikzpicture}[scale=0.82]
+    \drawNOT{nb}{(0,0.95)} \drawNOT{nc}{(0,0.40)} \drawAND{a1}{(1.5,0.68)}
+    \drawNOT{na}{(0,-0.35)} \drawNOT{nb2}{(0,-0.85)} \drawAND{a2}{(1.5,-0.85)}
+    \drawOR{o1}{(3.1,-0.08)}
+    \draw[thick] (-1.0,0.95) node[left]{$B$} -- (nb-in); \draw[thick] (nb-out) -| ($(a1-in1)+(-0.2,0)$) -- (a1-in1);
+    \draw[thick] (-1.0,0.40) node[left]{$C$} -- (nc-in); \draw[thick] (nc-out) -| ($(a1-in2)+(-0.2,0)$) -- (a1-in2);
+    \draw[thick] (-1.0,-0.35) node[left]{$A$} -- (na-in); \draw[thick] (na-out) -| ($(a2-in1)+(-0.2,0)$) -- (a2-in1);
+    \draw[thick] (-1.0,-0.85) node[left]{$B$} -- (nb2-in); \draw[thick] (nb2-out) -- (a2-inM);
+    \draw[thick] (-1.0,-1.35) node[left]{$D$} -- ++(2.0,0) |- (a2-in2);
+    \draw[thick] (a1-out) -| ($(o1-in1)+(-0.3,0)$) -- (o1-in1);
+    \draw[thick] (a2-out) -| ($(o1-in2)+(-0.3,0)$) -- (o1-in2);
+    \draw[thick] (o1-out) -- (3.9,-0.08) node[right]{$Y$};
+  \end{tikzpicture}
+  \end{center}
+\end{enumerate}
+\end{baitap}
+
+\subsection{Bài tập luyện thêm}
+
+\begin{baitap}{Câu 9 \& Câu 10}
+\textbf{Câu 9:} Cho hàm Boole $f(x, y, z, t)$, biết $f^{-1}(0) = \{0010, 1011, 1111, 0001, 0000\}$.
+\begin{enumerate}[label=\alph*)]
+  \item Tìm dạng nối rời chính tắc của hàm $f$.
+  \item Tìm các công thức đa thức tối tiểu của hàm $f$.
+  \item Hãy vẽ sơ đồ mạch cho một công thức đa thức tối tiểu của hàm $f$ vừa tìm được.
+\end{enumerate}
+\textit{Gợi ý:} Đánh dấu 5 ô bằng $0$ trên bìa Karnaugh trước, $16 - 5 = 11$ ô còn lại bằng $1$.
+
+\textbf{Câu 10:} Cho hàm Bool theo 4 biến sau:
+\[
+  f(x, y, z, t) = xz\Bbar{t} \vee x\Bbar{y}t \vee yt \vee \Bbar{x}\Bbar{y}\Bbar{z} \vee \Bbar{x}\Bbar{z}t \vee \Bbar{x}y\Bbar{z}\Bbar{t}.
+\]
+\begin{enumerate}[label=\alph*)]
+  \item Hãy tìm dạng nối rời chính tắc của hàm $f$.
+  \item Hãy tìm các công thức đa thức tối tiểu của hàm $f$.
+  \item Hãy vẽ sơ đồ mạch cho một công thức đa thức tối tiểu của hàm $f$ vừa tìm được.
+\end{enumerate}
+\textit{Gợi ý:} Tô lần lượt các ô của từng đơn thức lên bìa Karnaugh. Ô nào đã tô rồi thì giữ nguyên.
+\end{baitap}
+
+\end{document}
